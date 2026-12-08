@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#e9effb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#06070d" media="(prefers-color-scheme: dark)" />
+<title>倒计时看板</title>
+<style>
+  /* =========================================================
+     浅色模式（默认）
+     ========================================================= */
+  :root{
+    color-scheme: light dark;
+
+    --bg:            #e9effb;
+    --fg:            #151b2a;
+    --dim:           #5a6680;
+
+    --glow-1:        rgba(91,141,239,.36);
+    --glow-2:        rgba(167,123,243,.30);
+    --glow-3:        rgba(63,199,184,.24);
+
+    --grid-line:     rgba(20,40,90,.055);
+
+    --card-bg-1:     rgba(255,255,255,.92);
+    --card-bg-2:     rgba(255,255,255,.64);
+    --card-border:   rgba(20,40,90,.10);
+    --card-shadow:   0 24px 60px -28px rgba(30,50,90,.32);
+    --card-inset:    rgba(255,255,255,1);
+
+    --unit-bg:       rgba(20,40,90,.045);
+    --unit-border:   rgba(20,40,90,.08);
+    --unit-inset:    rgba(255,255,255,.95);
+
+    --hairline:      rgba(20,40,90,.10);
+
+    --done-a:        #4a5568;
+    --done-b:        #8a94a8;
+  }
+
+  /* =========================================================
+     深色模式
+     ========================================================= */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:          #06070d;
+      --fg:          #eef2fb;
+      --dim:         #7d879e;
+
+      --glow-1:      rgba(110,168,254,.22);
+      --glow-2:      rgba(180,140,255,.18);
+      --glow-3:      rgba(70,220,200,.10);
+
+      --grid-line:   rgba(255,255,255,.026);
+
+      --card-bg-1:   rgba(255,255,255,.068);
+      --card-bg-2:   rgba(255,255,255,.018);
+      --card-border: rgba(255,255,255,.09);
+      --card-shadow: 0 26px 64px -32px rgba(0,0,0,.95);
+      --card-inset:  rgba(255,255,255,.08);
+
+      --unit-bg:     rgba(255,255,255,.038);
+      --unit-border: rgba(255,255,255,.06);
+      --unit-inset:  rgba(255,255,255,.05);
+
+      --hairline:    rgba(255,255,255,.06);
+
+      --done-a:      #d4d9e6;
+      --done-b:      #737d93;
+    }
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html, body{ min-height:100%; }
+
+  body{
+    padding: clamp(32px, 6vw, 76px) clamp(14px, 3vw, 40px);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    background-color:var(--bg);
+    color:var(--fg);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",
+                system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    transition:background-color .4s ease, color .4s ease;
+  }
+
+  /* ---------- 背景彩色光晕 ---------- */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:-25%;
+    z-index:0;
+    background:
+      radial-gradient(circle at 20% 12%, var(--glow-1), transparent 46%),
+      radial-gradient(circle at 82% 88%, var(--glow-2), transparent 46%),
+      radial-gradient(circle at 60% 42%, var(--glow-3), transparent 42%);
+    filter:blur(30px);
+    animation:drift 22s ease-in-out infinite alternate;
+    pointer-events:none;
+    transition:background .4s ease;
+  }
+
+  /* ---------- 细网格 ---------- */
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(circle at 50% 40%, #000 22%, transparent 80%);
+    mask-image:radial-gradient(circle at 50% 40%, #000 22%, transparent 80%);
+    pointer-events:none;
+  }
+
+  @keyframes drift{
+    0%  { transform:translate3d(0,0,0) scale(1); }
+    100%{ transform:translate3d(2%,-3%,0) scale(1.08); }
+  }
+
+  /* ---------- 容器 ---------- */
+  .wrap{
+    position:relative;
+    z-index:2;
+    width:min(1360px, 100%);
+  }
+
+  .head{
+    text-align:center;
+    margin-bottom: clamp(28px, 4.4vw, 52px);
+  }
+
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:14px;
+    font-size:10px;
+    letter-spacing:.46em;
+    text-transform:uppercase;
+    color:var(--dim);
+    margin-bottom:18px;
+  }
+  .eyebrow::before,
+  .eyebrow::after{
+    content:"";
+    width:34px;
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--dim));
+    opacity:.55;
+  }
+  .eyebrow::after{ transform:rotate(180deg); }
+
+  .title{
+    font-size:clamp(22px, 3.4vw, 36px);
+    font-weight:600;
+    letter-spacing:.1em;
+    color:var(--fg);
+  }
+
+  /* ---------- 卡片网格 ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap:clamp(16px, 2.2vw, 26px);
+  }
+
+  /* =========================================================
+     每张卡片的主题色（6 色循环）
+     ========================================================= */
+  .card:nth-child(6n+1){ --accent:#4a7df0; --accent-deep:#1f47b8; }
+  .card:nth-child(6n+2){ --accent:#9a5cf5; --accent-deep:#6a2fc9; }
+  .card:nth-child(6n+3){ --accent:#1fbfae; --accent-deep:#0b7d72; }
+  .card:nth-child(6n+4){ --accent:#f0932d; --accent-deep:#b35a00; }
+  .card:nth-child(6n+5){ --accent:#ee5f9c; --accent-deep:#b3246a; }
+  .card:nth-child(6n+6){ --accent:#3fbe62; --accent-deep:#177a3c; }
+
+  /* ---------- 卡片 ---------- */
+  .card{
+    position:relative;
+    padding: clamp(22px, 2.8vw, 34px) clamp(18px, 2.4vw, 30px);
+    border-radius:22px;
+    background:linear-gradient(180deg, var(--card-bg-1), var(--card-bg-2));
+    border:1px solid var(--card-border);
+    box-shadow:
+      var(--card-shadow),
+      inset 0 1px 0 var(--card-inset);
+    -webkit-backdrop-filter:blur(14px);
+    backdrop-filter:blur(14px);
+    overflow:hidden;
+    transition:background .4s ease, border-color .4s ease, box-shadow .4s ease;
+  }
+
+  /* 顶部主题色装饰条 */
+  .card::after{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background:linear-gradient(90deg, transparent, var(--accent) 12%, var(--accent) 88%, transparent);
+    opacity:.9;
+  }
+  @media (prefers-color-scheme: light){
+    .card::after{ height:3px; opacity:1; }
+  }
+
+  /* 掠光 */
+  .card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(115deg, transparent 42%, rgba(255,255,255,.10) 50%, transparent 58%);
+    transform:translateX(-130%);
+    animation:sheen 11s ease-in-out infinite;
+    pointer-events:none;
+  }
+  .card:nth-child(2)::before{ animation-delay:1.4s; }
+  .card:nth-child(3)::before{ animation-delay:2.8s; }
+  .card:nth-child(4)::before{ animation-delay:4.2s; }
+  .card:nth-child(5)::before{ animation-delay:5.6s; }
+  .card:nth-child(6)::before{ animation-delay:7s; }
+
+  @keyframes sheen{
+    0%, 74%  { transform:translateX(-130%); }
+    100%     { transform:translateX(130%); }
+  }
+
+  @media (prefers-color-scheme: light){
+    @supports (background: color-mix(in srgb, red 10%, transparent)){
+      .card::before{
+        background:linear-gradient(115deg, transparent 42%,
+                    color-mix(in srgb, var(--accent) 16%, transparent) 50%,
+                    transparent 58%);
+      }
+    }
+  }
+
+  @supports (background: color-mix(in srgb, red 10%, transparent)){
+    .card{
+      background:
+        radial-gradient(130% 85% at 50% 0%,
+          color-mix(in srgb, var(--accent) 10%, transparent), transparent 68%),
+        linear-gradient(180deg, var(--card-bg-1), var(--card-bg-2));
+      border-color: color-mix(in srgb, var(--accent) 20%, var(--card-border));
+    }
+  }
+
+  /* ---------- 卡片头部 ---------- */
+  .card-head{ text-align:center; }
+
+  .card-title{
+    font-size:clamp(17px, 2vw, 22px);
+    font-weight:600;
+    letter-spacing:.06em;
+    color:var(--fg);
+    line-height:1.3;
+  }
+
+  .card-sub{
+    margin-top:9px;
+    font-size:10px;
+    letter-spacing:.26em;
+    text-transform:uppercase;
+    color:var(--dim);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  /* ---------- 数字区 ---------- */
+  .timer{
+    display:grid;
+    grid-template-columns:1.15fr 1fr 1fr 1fr;
+    gap:clamp(6px, .9vw, 10px);
+    margin-top:clamp(22px, 2.8vw, 30px);
+  }
+
+  .unit{
+    min-width:0;
+    padding: clamp(14px, 1.8vw, 20px) 4px clamp(10px, 1.2vw, 14px);
+    border-radius:14px;
+    background:var(--unit-bg);
+    border:1px solid var(--unit-border);
+    text-align:center;
+    box-shadow:inset 0 1px 0 var(--unit-inset);
+    transition:background .4s ease, border-color .4s ease;
+  }
+
+  @supports (background: color-mix(in srgb, red 10%, transparent)){
+    .unit{
+      background: color-mix(in srgb, var(--accent) 6%, var(--unit-bg));
+      border-color: color-mix(in srgb, var(--accent) 14%, var(--unit-border));
+    }
+  }
+
+  /* =========================================================
+     数字：浅色 deep→主色，深色 白→主色
+     ========================================================= */
+  .num{
+    display:block;
+    font-size:clamp(26px, 3.2vw, 42px);
+    font-weight:700;
+    line-height:1;
+    letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+    font-feature-settings:"tnum";
+    white-space:nowrap;
+    will-change:transform, opacity;
+
+    background-image:linear-gradient(180deg, var(--accent-deep) 0%, var(--accent) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+    forced-color-adjust:none;
+  }
+
+  @media (prefers-color-scheme: dark){
+    .num{
+      background-image:linear-gradient(180deg, #ffffff 18%, var(--accent) 100%);
+    }
+  }
+
+  .num.shrink{
+    font-size:clamp(20px, 2.4vw, 32px);
+  }
+
+  .num.tick{
+    animation:pop .46s cubic-bezier(.22,.9,.28,1);
+  }
+
+  @keyframes pop{
+    from{ opacity:.15; transform:translateY(-10px) scale(.95); filter:blur(3px); }
+    to  { opacity:1;   transform:translateY(0) scale(1);      filter:blur(0); }
+  }
+
+  .cap{
+    display:block;
+    margin-top:clamp(9px, 1.2vw, 13px);
+    font-size:10px;
+    letter-spacing:.3em;
+    text-indent:.3em;
+    color:var(--dim);
+  }
+
+  /* ---------- 底部目标日期 ---------- */
+  .meta{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    margin-top:clamp(20px, 2.4vw, 26px);
+    padding-top:14px;
+    border-top:1px solid var(--hairline);
+    font-size:11px;
+    letter-spacing:.2em;
+    text-indent:.2em;
+    color:var(--dim);
+    font-variant-numeric:tabular-nums;
+  }
+
+  .meta .dot{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 10px var(--accent);
+    opacity:.95;
+  }
+
+  /* ---------- 已结束 ---------- */
+  .card.is-done .num{
+    background-image:linear-gradient(180deg, var(--done-a), var(--done-b));
+  }
+  .card.is-done .card-title{ color:var(--dim); }
+  .card.is-done .meta .dot{ background:var(--dim); box-shadow:none; }
+  .card.is-done::after{ opacity:.3; }
+
+  /* ---------- 高对比度模式兜底 ---------- */
+  @media (forced-colors: active){
+    .num{
+      background:none;
+      -webkit-text-fill-color:CanvasText;
+      color:CanvasText;
+    }
+  }
+
+  /* ---------- 返回相册 ---------- */
+  .back{
+    margin-top:clamp(24px, 3vw, 36px);
+    text-align:center;
+    font-size:12px;
+    letter-spacing:.08em;
+  }
+  .back a{
+    color:var(--dim);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+    padding-bottom:2px;
+    transition:color .2s ease, border-color .2s ease;
+  }
+  .back a:hover{ color:var(--fg); border-bottom-color:var(--fg); }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:520px){
+    .card-sub{ letter-spacing:.16em; }
+    .meta{ letter-spacing:.12em; font-size:10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Countdown Board</div>
+    <h1 class="title">倒计时看板</h1>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <p class="back"><a href="index.html">← 回到 313 相册</a></p>
+</div>
+
+<script>
+/* =========================================================
+   配置区 —— 增删倒计时只改这个数组
+   每项字段：
+     title    卡片标题（必填）
+     subtitle 卡片副标题（可选）
+     target   目标时刻，本地时间（必填）
+   ========================================================= */
+const COUNTDOWNS = [
+  {
+    title:    '工程流体力学考试',
+    subtitle: 'Engineering Fluid Mechanics Exam',
+    target:   '2026-12-10T09:30:00'
+  },
+  {
+    title:    '四六级考试',
+    subtitle: 'CET-4 / CET-6',
+    target:   '2026-12-12T09:00:00'
+  },
+  {
+    title:    '工程热力学考试',
+    subtitle: 'Engineering Thermodynamics Exam',
+    target:   '2026-12-21T13:30:00'
+  },
+  {
+    title:    '马克思原理考试',
+    subtitle: 'Marxist Theory Exam',
+    target:   '2026-12-24T09:00:00'
+  },
+  {
+    title:    '元旦',
+    subtitle: 'New Year 2027',
+    target:   '2027-01-01T00:00:00'
+  }
+];
+
+/* ========== 渲染逻辑 ========== */
+
+const grid = document.getElementById('grid');
+const pad  = n => String(n).padStart(2, '0');
+const esc  = s => String(s).replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+}[c]));
+
+function fmtDate(ts){
+  const d = new Date(ts);
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function setNum(node, value){
+  if (node.textContent === value) return;
+  node.textContent = value;
+  node.classList.remove('tick');
+  void node.offsetWidth;
+  node.classList.add('tick');
+}
+
+const views = COUNTDOWNS.map(cfg => {
+  const target = new Date(cfg.target).getTime();
+
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-head">
+      <h2 class="card-title">${esc(cfg.title)}</h2>
+      <p class="card-sub">${esc(cfg.subtitle || '')}</p>
+    </div>
+    <div class="timer">
+      <div class="unit"><span class="num" data-k="d">00</span><span class="cap">天</span></div>
+      <div class="unit"><span class="num" data-k="h">00</span><span class="cap">时</span></div>
+      <div class="unit"><span class="num" data-k="m">00</span><span class="cap">分</span></div>
+      <div class="unit"><span class="num" data-k="s">00</span><span class="cap">秒</span></div>
+    </div>
+    <div class="meta">
+      <span class="dot"></span>
+      <span>${fmtDate(target)}</span>
+      <span class="dot"></span>
+    </div>
+  `;
+  grid.appendChild(card);
+
+  const q = sel => card.querySelector(sel);
+
+  return {
+    card,
+    target,
+    d:   q('[data-k="d"]'),
+    h:   q('[data-k="h"]'),
+    m:   q('[data-k="m"]'),
+    s:   q('[data-k="s"]'),
+    sub: q('.card-sub'),
+    origSub: cfg.subtitle || '',
+    done: false
+  };
+});
+
+function tick(){
+  const now = Date.now();
+
+  for (const v of views){
+    const left  = Math.max(0, v.target - now);
+    const total = Math.floor(left / 1000);
+
+    const days  = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const mins  = Math.floor((total % 3600) / 60);
+    const secs  = total % 60;
+
+    setNum(v.d, days < 10 ? '0' + days : String(days));
+    v.d.classList.toggle('shrink', days >= 100);
+    setNum(v.h, pad(hours));
+    setNum(v.m, pad(mins));
+    setNum(v.s, pad(secs));
+
+    if (now >= v.target && !v.done){
+      v.done = true;
+      v.card.classList.add('is-done');
+      v.sub.textContent = v.origSub ? v.origSub + ' · 已结束' : '已结束';
+    }
+  }
+}
+
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
