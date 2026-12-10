@@ -138,6 +138,17 @@
   }
   .search-btn:active { transform: scale(0.96); }
 
+  /* 搜索过滤 */
+  .player-card.is-hidden { display: none; }
+  .search-empty {
+    text-align: center;
+    color: rgba(232, 225, 213, .55);
+    font-size: 14px;
+    letter-spacing: .06em;
+    padding: 36px 12px;
+  }
+  .search-empty[hidden] { display: none; }
+
   /* ================= 列表区域 ================= */
   .list-container {
     flex: 1;
@@ -557,6 +568,56 @@
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) render();
   });
+})();
+
+/* =========================================================
+   搜索：按科目名 / 副标题实时过滤，回车或点按钮同样生效
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const input = document.querySelector('.search-input-wrapper input');
+  const btn = document.querySelector('.search-btn');
+  const list = document.querySelector('.list-container');
+  if (!input || !list) return;
+
+  const cards = Array.prototype.slice.call(list.querySelectorAll('.player-card'));
+
+  let hint = list.querySelector('.search-empty');
+  if (!hint) {
+    hint = document.createElement('div');
+    hint.className = 'search-empty';
+    hint.hidden = true;
+    list.appendChild(hint);
+  }
+
+  function apply() {
+    const raw = (input.value || '').trim();
+    const q = raw.toLowerCase();
+    let shown = 0;
+
+    cards.forEach(function (card) {
+      // 只匹配科目名与副标题，避免把「共 8 章」之类的数字也算进去
+      const name = card.querySelector('.name');
+      const sub = card.querySelector('.chapters');
+      const hay = ((name ? name.textContent : '') + ' ' + (sub ? sub.textContent : '')).toLowerCase();
+      const hit = !q || hay.indexOf(q) !== -1;
+      card.classList.toggle('is-hidden', !hit);
+      if (hit) shown++;
+    });
+
+    hint.hidden = shown > 0;
+    if (q && shown === 0) hint.textContent = '没有找到「' + raw + '」';
+  }
+
+  input.addEventListener('input', apply);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); apply(); }
+    if (e.key === 'Escape') { input.value = ''; apply(); }
+  });
+  if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); apply(); });
+
+  apply();
 })();
 </script>
 
