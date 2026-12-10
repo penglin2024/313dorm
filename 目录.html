@@ -395,7 +395,7 @@
     <!-- 列表区域 -->
     <div class="list-container">
       
-      <div class="player-card card-anemo">
+      <div class="player-card card-anemo" data-quiz="marx-quiz-v3-" data-total="371">
         <div class="avatar"><div style="background:linear-gradient(135deg,#f7e6cf,#d9a35f);"></div></div>
         <div class="info">
           <div class="name">马克思主义基本原理</div>
@@ -510,6 +510,84 @@
     <div class="powered-by">powered by 313&deepseek</div>
 
   </div>
+
+<script>
+/* =========================================================
+   正确率：读取同源下练习页写入 localStorage 的进度
+   马原理练习页键名：marx-quiz-v3-<章节 id>
+   记录结构：{ v:3, ts, session:{order,optOrder}, data:[{sel,locked,ok}] }
+   ========================================================= */
+(function () {
+  'use strict';
+
+  function readStats(prefix) {
+    let answered = 0, correct = 0, chapters = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || key.indexOf(prefix) !== 0) continue;
+        let parsed;
+        try { parsed = JSON.parse(localStorage.getItem(key)); } catch (e) { continue; }
+        if (!parsed || !Array.isArray(parsed.data)) continue;
+        chapters++;
+        for (const item of parsed.data) {
+          if (!item) continue;
+          if (item.ok === true) { answered++; correct++; }
+          else if (item.ok === false) { answered++; }
+        }
+      }
+    } catch (e) {
+      return null;
+    }
+    return { answered, correct, chapters };
+  }
+
+  function setAccuracy(card, text, title) {
+    const box = card.querySelector('.accuracy');
+    if (!box) return;
+    // 只替换文本节点，保留前面的图标 SVG
+    [...box.childNodes].forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+    let span = box.querySelector('.acc-text');
+    if (!span) {
+      span = document.createElement('span');
+      span.className = 'acc-text';
+      box.appendChild(span);
+    }
+    span.textContent = text;
+    box.title = title || '';
+  }
+
+  function render() {
+    document.querySelectorAll('.player-card').forEach(function (card) {
+      const prefix = card.getAttribute('data-quiz');
+      const total = Number(card.getAttribute('data-total')) || 0;
+
+      if (!prefix) {
+        setAccuracy(card, '未开始', '该科目还没有练习页');
+        return;
+      }
+
+      const stats = readStats(prefix);
+      if (stats && stats.answered > 0) {
+        const pct = Math.round(stats.correct / stats.answered * 100);
+        const of = total ? '/' + total : '';
+        setAccuracy(card, '正确率 ' + pct + '%',
+          '已答 ' + stats.answered + of + ' 题，答对 ' + stats.correct + ' 题');
+      } else {
+        setAccuracy(card, '未开始', '做过题之后这里会显示正确率');
+      }
+    });
+  }
+
+  render();
+
+  // 从练习页返回（前进/后退或切回标签页）时刷新
+  window.addEventListener('pageshow', render);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) render();
+  });
+})();
+</script>
 
 </body>
 </html>
