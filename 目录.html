@@ -302,6 +302,14 @@
     text-decoration: none;
   }
 
+  /* ================= 未上线科目 ================= */
+  .player-card.is-offline { opacity: .78; }
+  .player-card.is-offline .name { color: #6b7280; }
+  .player-card.is-offline .accuracy { color: #8b8b8b; }
+  .join-btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+  .join-btn:disabled:hover { background: #fff; box-shadow: none; }
+  .join-btn:disabled:active { transform: none; }
+
   /* ================= 右下角标识 ================= */
   .powered-by {
     position: absolute;
@@ -413,30 +421,29 @@
         </div>
       </div>
 
-      <div class="player-card card-anemo">
-        <div class="avatar"><div style="background:linear-gradient(135deg,#e0eaf5,#90b0d0);"></div></div>
+      <div class="player-card card-pyro is-offline">
+        <div class="avatar"><div style="background:linear-gradient(135deg,#e6e9ef,#9aa3b2);"></div></div>
         <div class="info">
-          <div class="name">高等数学</div>
-          <div class="chapters">共 5 章</div>
+          <div class="name">工程热力学</div>
+          <div class="chapters">题库准备中</div>
         </div>
         <div class="actions">
           <div class="accuracy">
-            <!-- 饼图/统计 SVG 图标 -->
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
               <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
             </svg>
-            正确率 85%
+            未上线
           </div>
-          <button class="join-btn">开始练习</button>
+          <button class="join-btn" type="button" disabled>敬请期待</button>
         </div>
       </div>
 
-      <div class="player-card card-anemo">
-        <div class="avatar"><div style="background:linear-gradient(135deg,#e0f5ec,#90d0b0);"></div></div>
+      <div class="player-card card-pyro is-offline">
+        <div class="avatar"><div style="background:linear-gradient(135deg,#e6efe6,#93b78c);"></div></div>
         <div class="info">
-          <div class="name">线性代数</div>
-          <div class="chapters">共 4 章</div>
+          <div class="name">大学化学</div>
+          <div class="chapters">题库准备中</div>
         </div>
         <div class="actions">
           <div class="accuracy">
@@ -444,17 +451,17 @@
               <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
               <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
             </svg>
-            正确率 72%
+            未上线
           </div>
-          <button class="join-btn">开始练习</button>
+          <button class="join-btn" type="button" disabled>敬请期待</button>
         </div>
       </div>
 
-      <div class="player-card card-pyro">
-        <div class="avatar"><div style="background:linear-gradient(135deg,#f5e0e0,#d09090);"></div></div>
+      <div class="player-card card-pyro is-offline">
+        <div class="avatar"><div style="background:linear-gradient(135deg,#efe7e0,#b79a84);"></div></div>
         <div class="info">
-          <div class="name">大学物理</div>
-          <div class="chapters">共 6 章</div>
+          <div class="name">近现代史纲要</div>
+          <div class="chapters">题库准备中</div>
         </div>
         <div class="actions">
           <div class="accuracy">
@@ -462,45 +469,9 @@
               <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
               <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
             </svg>
-            正确率 90%
+            未上线
           </div>
-          <button class="join-btn">开始练习</button>
-        </div>
-      </div>
-
-      <div class="player-card card-pyro">
-        <div class="avatar"><div style="background:linear-gradient(135deg,#f5e0f0,#c090d0);"></div></div>
-        <div class="info">
-          <div class="name">概率论与数理统计</div>
-          <div class="chapters">共 8 章</div>
-        </div>
-        <div class="actions">
-          <div class="accuracy">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
-              <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
-            </svg>
-            正确率 68%
-          </div>
-          <button class="join-btn">开始练习</button>
-        </div>
-      </div>
-
-      <div class="player-card card-dendro">
-        <div class="avatar"><div style="background:linear-gradient(135deg,#f5f0e0,#d0c090);"></div></div>
-        <div class="info">
-          <div class="name">大学英语</div>
-          <div class="chapters">共 10 章</div>
-        </div>
-        <div class="actions">
-          <div class="accuracy">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
-              <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
-            </svg>
-            正确率 95%
-          </div>
-          <button class="join-btn">开始练习</button>
+          <button class="join-btn" type="button" disabled>敬请期待</button>
         </div>
       </div>
 
@@ -563,7 +534,7 @@
       const total = Number(card.getAttribute('data-total')) || 0;
 
       if (!prefix) {
-        setAccuracy(card, '未开始', '该科目还没有练习页');
+        setAccuracy(card, '未上线', '题库还在准备中');
         return;
       }
 
