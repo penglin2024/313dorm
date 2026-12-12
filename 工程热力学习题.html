@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程热力学 · 作业题库</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f2f4f8;
+    color: #1f2937;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 16px 16px 90px; }
+
+  /* ---------- 标题（不吸附） ---------- */
+  .title-area {
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .title-area h1 { margin: 0 0 3px; font-size: 18px; letter-spacing: .4px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin: 0 0 9px; padding: 4px 11px 4px 8px;
+    font-size: 12px; font-weight: 500; line-height: 1.5;
+    color: #fff; text-decoration: none;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 999px;
+    transition: background .18s, border-color .18s, transform .18s;
+  }
+  .back-link:hover { background: rgba(255,255,255,.3); border-color: rgba(255,255,255,.5); transform: translateX(-2px); }
+  .back-link svg { width: 13px; height: 13px; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; }
+  .title-area p { margin: 0; font-size: 12px; opacity: .85; }
+
+  /* ---------- 章节标签栏（不吸附，可横向滚动） ---------- */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  /* 手机上横向滑动切换章节；平板/电脑上自动换行，全部可见 */
+  @media (min-width: 768px) {
+    .tabs-bar {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      scroll-snap-type: none;
+    }
+  }
+  .tab {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    color: #4b5563;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: none;
+    transition: background .15s, border-color .15s;
+  }
+  .tab:hover { background: #eef2ff; border-color: #c7d2fe; }
+  .tab.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .tab .done-num {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 11px;
+    background: rgba(0,0,0,.08);
+    padding: 0 5px;
+    border-radius: 5px;
+  }
+  .tab.active .done-num { background: rgba(255,255,255,.25); }
+
+  /* ---------- 吸顶统计条 ---------- */
+  .stats-bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 16px;
+    margin: 0 -16px 8px;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    font-size: 13px;
+  }
+  .chapter-name {
+    flex: none;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #4f46e5;
+    padding-right: 10px;
+    border-right: 1px solid #e5e7eb;
+  }
+  .stat-items {
+    display: flex;
+    gap: 13px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .stat-items span { white-space: nowrap; color: #4b5563; }
+  .stat-items b { font-weight: 800; font-size: 14px; }
+  .stat-items .ok b   { color: #15803d; }
+  .stat-items .bad b  { color: #b91c1c; }
+  .stat-items .rate b { color: #4f46e5; }
+
+  .reset-mini {
+    flex: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .reset-mini:hover { background: #fee2e2; }
+
+  #saveHint {
+    font-size: 12px;
+    color: #6b7280;
+    padding: 0 4px 8px;
+    transition: color .25s;
+  }
+  #saveHint.flash { color: #15803d; }
+
+  /* ---------- 题卡 ---------- */
+  .card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    transition: border-color .2s, background .2s;
+  }
+  .card.ok  { border-color: #86efac; background: #f6fef9; }
+  .card.bad { border-color: #fca5a5; background: #fff7f7; }
+
+  .q-head { display: flex; gap: 8px; align-items: baseline; font-size: 15.5px; font-weight: 600; }
+  .num {
+    flex: none;
+    min-width: 26px; height: 24px;
+    padding: 0 5px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #eef2ff; color: #4f46e5;
+    border-radius: 7px; font-size: 13px; font-weight: 700;
+    transition: background .2s, color .2s;
+  }
+  .card.ok .num  { background: #dcfce7; color: #15803d; }
+  .card.bad .num { background: #fee2e2; color: #b91c1c; }
+
+  .tag {
+    flex: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: #b45309;
+    background: #fef3c7;
+    border-radius: 5px;
+    padding: 1px 6px;
+    margin-left: 2px;
+    transform: translateY(-1px);
+  }
+
+  .opts { margin-top: 6px; }
+  .opt {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 9px 12px;
+    margin-top: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14.5px;
+    transition: background .15s, border-color .15s;
+    user-select: none;
+  }
+  .opt:hover { background: #f8fafc; border-color: #c7d2fe; }
+  .opt input { display: none; }
+  .badge {
+    flex: none;
+    width: 22px; height: 22px; margin-top: 1px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: #e5e7eb; color: #374151;
+    font-size: 12.5px; font-weight: 700;
+    transition: background .15s, color .15s;
+  }
+  .opt.sel     { background: #eef2ff; border-color: #818cf8; }
+  .opt.sel .badge { background: #6366f1; color: #fff; }
+  .opt.correct { background: #ecfdf5; border-color: #34d399; }
+  .opt.correct .badge { background: #10b981; color: #fff; }
+  .opt.wrong   { background: #fef2f2; border-color: #f87171; }
+  .opt.wrong .badge { background: #ef4444; color: #fff; }
+  .opt.done { cursor: default; }
+  .opt.done:hover { background: inherit; border-color: inherit; }
+
+  .feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border-left: 3px solid #cbd5e1;
+    font-size: 14px;
+  }
+  .card.ok .feedback  { background: #f0fdf4; border-left-color: #34d399; }
+  .card.bad .feedback { background: #fef2f2; border-left-color: #f87171; }
+  .feedback .ans { font-weight: 700; color: #4f46e5; letter-spacing: 1px; }
+  .feedback .hint { color: #6b7280; }
+
+  .confirm-btn {
+    display: none;
+    margin-top: 10px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 7px 18px;
+    border-radius: 8px;
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
+    color: #4338ca;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .confirm-btn:hover { background: #e0e7ff; }
+  .confirm-btn.show { display: inline-block; }
+
+  /* ---------- 底部重开按钮 ---------- */
+  .bottom-bar { display: flex; justify-content: center; margin-top: 26px; }
+  #resetBtn {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 34px;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #fff;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    transition: background .15s, transform .1s;
+  }
+  #resetBtn:hover { background: #fef2f2; }
+  #resetBtn:active { transform: translateY(1px); }
+
+  /* ---------- Toast ---------- */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 16px);
+    background: #1f2937;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 1000;
+    box-shadow: 0 6px 20px rgba(0,0,0,.2);
+    max-width: 90vw;
+    text-align: center;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (max-width: 480px) {
+    .title-area h1 { font-size: 16px; }
+    .tab { font-size: 12px; padding: 5px 9px; }
+    .stats-bar { font-size: 12px; gap: 8px; padding: 8px 12px; margin: 0 -16px 8px; }
+    .chapter-name { font-size: 12.5px; padding-right: 8px; }
+    .stat-items { gap: 8px; }
+    .stat-items b { font-size: 13px; }
+    .reset-mini { font-size: 12px; padding: 5px 8px; }
+    .q-head { font-size: 14.5px; }
+    .opt { font-size: 14px; }
+  }
+  /* ---------- 章节完成评语弹窗 ---------- */
+  .result-mask {
+    position: fixed; inset: 0; z-index: 900;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    background: rgba(17,24,39,.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .22s;
+  }
+  .result-mask.show { opacity: 1; pointer-events: auto; }
+  .result-card {
+    width: 100%; max-width: 400px;
+    background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15,23,42,.32);
+    transform: translateY(14px) scale(.97);
+    transition: transform .24s cubic-bezier(.2,.9,.3,1.2);
+    text-align: center;
+  }
+  .result-mask.show .result-card { transform: none; }
+  .result-hero { padding: 22px 20px 16px; color: #fff; background: linear-gradient(135deg,#4f46e5,#7c3aed); }
+  .result-mask[data-tier="t1"] .result-hero { background: linear-gradient(135deg,#64748b,#475569); }
+  .result-mask[data-tier="t2"] .result-hero { background: linear-gradient(135deg,#0ea5e9,#4f46e5); }
+  .result-mask[data-tier="t3"] .result-hero { background: linear-gradient(135deg,#4f46e5,#7c3aed); }
+  .result-mask[data-tier="t4"] .result-hero { background: linear-gradient(135deg,#7c3aed,#db2777); }
+  .result-mask[data-tier="t5"] .result-hero { background: linear-gradient(135deg,#f59e0b,#ef4444); }
+  .result-emoji { font-size: 30px; line-height: 1; }
+  .result-pct { font-size: 40px; font-weight: 800; letter-spacing: -1.5px; margin-top: 4px; }
+  .result-pct small { font-size: 17px; font-weight: 700; margin-left: 2px; letter-spacing: 0; }
+  .result-tier { font-size: 13px; opacity: .92; margin-top: 1px; }
+  .result-body { padding: 18px 22px 4px; }
+  .result-tag {
+    display: inline-block; font-size: 15px; font-weight: 800;
+    padding: 5px 14px; border-radius: 999px;
+    background: #eef2ff; color: #4338ca;
+  }
+  .result-mask[data-tier="t5"] .result-tag { background: #fef3c7; color: #b45309; }
+  .result-say { margin: 11px 0 0; font-size: 14.5px; color: #374151; line-height: 1.7; }
+  .result-meta { margin-top: 7px; font-size: 12.5px; color: #9ca3af; }
+  .result-actions { display: flex; gap: 9px; padding: 16px 20px 20px; }
+  .result-actions button {
+    flex: 1; font-family: inherit; font-size: 14px; font-weight: 600;
+    padding: 11px 6px; border-radius: 10px; cursor: pointer;
+    border: 1px solid #e5e7eb; background: #f9fafb; color: #374151;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .result-actions button:hover { background: #f3f4f6; border-color: #d1d5db; }
+  .result-actions button.primary {
+    background: linear-gradient(135deg,#4f46e5,#7c3aed); color: #fff; border-color: transparent;
+    box-shadow: 0 6px 16px rgba(79,70,229,.32);
+  }
+  .result-actions button.primary:hover { filter: brightness(1.06); }
+  .result-actions button:active { transform: translateY(1px); }
+  @media (max-width: 420px) {
+    .result-actions { flex-direction: column; }
+    .result-pct { font-size: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .result-card, .result-mask { transition: none; } }
+
+  /* 底部「查看本章评语」 */
+  .bottom-bar { gap: 10px; flex-wrap: wrap; }
+  #commentBtn {
+    display: none;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 26px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: none;
+    background: linear-gradient(135deg,#4f46e5,#7c3aed);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(79,70,229,.3);
+    transition: filter .15s, transform .1s;
+  }
+  #commentBtn:hover { filter: brightness(1.06); }
+  #commentBtn:active { transform: translateY(1px); }
+  #commentBtn.show { display: inline-block; }
+
+  /* ---------- 中英对照：译文按钮 ---------- */
+  .q-head { align-items: flex-start; }
+  .q-text { flex: 1; min-width: 0; }
+  .cn-toggle {
+    flex: none; margin: 1px 0 0 2px;
+    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .5px;
+    padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca;
+    transition: background .15s, color .15s, border-color .15s, transform .1s;
+  }
+  .cn-toggle:hover { background: #e0e7ff; }
+  .cn-toggle:active { transform: translateY(1px); }
+  .cn-toggle.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+
+  .q-cn {
+    display: none;
+    margin-top: 9px; padding: 7px 11px;
+    font-size: 13.5px; color: #475569; line-height: 1.7;
+    background: #f7f8fc; border-left: 3px solid #c7d2fe;
+    border-radius: 0 8px 8px 0;
+  }
+  .card.show-cn .q-cn { display: block; }
+
+  .opt-main { flex: 1; min-width: 0; }
+  .opt-cn { display: none; margin-top: 1px; font-size: 12.5px; color: #94a3b8; line-height: 1.5; }
+  .card.show-cn .opt-cn { display: block; }
+
+  .tag.k-tf { color: #4338ca; background: #eef2ff; }
+
+  /* ---------- 答案待录入提示 ---------- */
+  .pending-banner {
+    margin: 0 0 10px; padding: 9px 13px;
+    font-size: 12.5px; line-height: 1.6; color: #b45309;
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+  }
+  .pending-banner b { font-weight: 700; }
+
+  /* ---------- 底部第三个按钮 ---------- */
+  #cnAllBtn {
+    font-family: inherit; font-size: 15px; font-weight: 600;
+    padding: 12px 26px; border-radius: 10px; cursor: pointer;
+    background: #fff; color: #4338ca; border: 1px solid #c7d2fe;
+    transition: background .15s, transform .1s;
+  }
+  #cnAllBtn:hover { background: #eef2ff; }
+  #cnAllBtn:active { transform: translateY(1px); }
+
+  @media (max-width: 480px) {
+    .q-head { font-size: 14.5px; }
+    .cn-toggle { font-size: 11px; padding: 3px 8px; }
+    .q-cn { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 标题 -->
+  <div class="title-area">
+        <a class="back-link" href="index.html" aria-label="返回 313 相册">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      313 相册
+    </a>
+    <h1>工程热力学 · 作业题库</h1>
+    <p>4 章 114 题 · 中英对照 · 点题干右侧「译文」看中文</p>
+  </div>
+
+  <!-- 章节标签 -->
+  <div class="tabs-bar" id="tabs"></div>
+
+  <!-- 吸顶统计条 -->
+  <div class="stats-bar">
+    <span class="chapter-name" id="s-chapter">第一章</span>
+    <div class="stat-items">
+      <span>已答 <b id="s-done">0</b>/<b id="s-total">0</b></span>
+      <span class="ok judge-only">正确 <b id="s-ok">0</b></span>
+      <span class="bad judge-only">错误 <b id="s-bad">0</b></span>
+      <span class="rate judge-only">正确率 <b id="s-rate">—</b></span>
+    </div>
+    <button class="reset-mini" id="resetMini">重置</button>
+  </div>
+
+  <div id="saveHint">进度自动保存在本机</div>
+
+  <div class="pending-banner" id="pendingBanner" hidden>
+    <b>本章答案尚未录入</b> —— 请等待后续录入。
+  </div>
+
+  <main id="quiz"></main>
+
+  <div class="bottom-bar">
+    <button id="commentBtn">查看本章评语</button>
+    <button id="cnAllBtn">显示全部译文</button>
+    <button id="resetBtn">重新开始本章</button>
+  </div>
+</div>
+
+<!-- 章节完成评语 -->
+<div class="result-mask" id="resultMask" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="resultTag">
+  <div class="result-card">
+    <div class="result-hero">
+      <div class="result-emoji" id="resultEmoji">🎯</div>
+      <div class="result-pct"><span id="resultPct">0</span><small>%</small></div>
+      <div class="result-tier" id="resultTier">本章已完成</div>
+    </div>
+    <div class="result-body">
+      <div class="result-tag" id="resultTag">评语</div>
+      <p class="result-say" id="resultSay"></p>
+      <div class="result-meta" id="resultMeta"></div>
+    </div>
+    <div class="result-actions">
+      <button id="resultClose">先看看错题</button>
+      <button id="resultRedo">再来一遍</button>
+      <button id="resultNext" class="primary">下一章</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+ * 工程热力学 · 作业题库
+ * 数据：[英文题干, 中文题干, [[选项英文, 选项中文], ...]]
+ * 章节 key：答案串，如 "BABBB..."；为空表示答案尚未录入
+ * ============================================================ */
+const CHAPTERS = [
+  { id:"ch1", short:"第一章", title:"基本概念", key:"BABBBBABBBBBCABBCCCBAADCBBA", qs:[
+    ["Because the quality of the closed system remains unchanged, the system with the same quality is the closed system. ( )", "因为闭口系统的质量保持不变，所以质量相同的系统就是闭口系统。（ ）", [["对", "对"], ["错", "错"]]],
+    ["A reverse cycle is a cycle that converts work into heat. （ ）", "逆向循环是将功转换为热的循环。（ ）", [["对", "对"], ["错", "错"]]],
+    ["A positive cycle is a cycle that converts work into heat. ( )", "正向循环是将功转换为热的循环。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The open system is definitely not an adiabatic system. ( )", "开口系统一定不是绝热系统。（ ）", [["对", "对"], ["错", "错"]]],
+    ["After the system goes through an irreversible process, it is impossible for the system to return to its original state.", "系统经历不可逆过程后，不可能再回到原来的状态。", [["对", "对"], ["错", "错"]]],
+    ["The basic thermodynamic state parameters are pressure, temperature and density. ( )", "热力学的基本状态参数是压力、温度和密度。（ ）", [["对", "对"], ["错", "错"]]],
+    ["An isolated system must be an adiabatic system. ( )", "孤立系统一定是绝热系统。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The absolute pressure can be read out directly with a pressure gauge. ( )", "绝对压力可以直接用压力表读出。（ ）", [["对", "对"], ["错", "错"]]],
+    ["If the pressure of the gas in the container does not change, the reading on the pressure gauge cannot change. ( )", "若容器中气体的压力不变，则压力表的读数也不可能改变。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The equilibrium state must be uniform. ( )", "平衡状态一定是均匀的。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The gauge pressure can be used as a state parameter of the working fluid. ( )", "表压力可以作为工质的状态参数。（ ）", [["对", "对"], ["错", "错"]]],
+    ["Open system and closed system cannot be transformed into each other.（ ）", "开口系统与闭口系统不能相互转化。（ ）", [["对", "对"], ["错", "错"]]],
+    ["If a closed system is in a state of thermodynamic equilibrium, then the working substance inside it ( ).", "若闭口系统处于热力学平衡状态，则其内部的工质（ ）。", [["has uniform pressure everywhere, while the temperature may be non-uniform", "各处压力均匀，而温度可以是不均匀的"], ["has uniform temperature everywhere, while the pressure may be non-uniform", "各处温度均匀，而压力可以是不均匀的"], ["must have both pressure and temperature uniform everywhere", "各处压力和温度都必定均匀"], ["has uniform specific volume everywhere", "各处比容均匀"]]],
+    ["When thermal energy and mechanical energy are converted into each other, the process by which the maximum available work can be obtained is ( ).", "当热能与机械能相互转换时，能够获得最大可用功的过程是（ ）。", [["a reversible process", "可逆过程"], ["an adiabatic process", "绝热过程"], ["a quasi-static process", "准静态过程"], ["an equilibrium process", "平衡过程"]]],
+    ["The temperature at the triple point of water is ( ).", "水的三相点温度是（ ）。", [["0.1℃", ""], ["273.16K", ""], ["0℃", ""], ["273.15K", ""]]],
+    ["In a rigid vessel, a fixed mass of air is heated by a heat reservoir at 100 °C from 90 °C to 95 °C. This process is ( ).", "在刚性容器中，一定质量的空气被 100 °C 的热源从 90 °C 加热到 95 °C，该过程是（ ）。", [["constant-volume and reversible", "定容且可逆过程"], ["irreversible", "不可逆过程"], ["constant-pressure and irreversible", "定压且不可逆过程"], ["reversible", "可逆过程"]]],
+    ["The factors that make a process irreversible are ( ).", "使过程成为不可逆过程的因素是（ ）。", [["dissipative effects", "耗散效应"], ["free expansion", "自由膨胀"], ["A+B+C", ""], ["heat transfer across a finite temperature difference", "有限温差传热"]]],
+    ["Which of the following systems exchanges no mass with its surroundings but may exchange heat with them? ( )", "下列哪个系统与外界不交换质量，但可以与外界交换热量？（ ）", [["adiabatic system", "绝热系统"], ["open system", "开口系统"], ["closed system", "闭口系统"], ["isolated system", "孤立系统"]]],
+    ["Which of the following is not a state property? ( )", "下列哪个不是状态参数？（ ）", [["specific volume", "比容"], ["temperature", "温度"], ["heat", "热量"], ["pressure", "压力"]]],
+    ["Which of the following is not a state property? ( )", "下列哪个不是状态参数？（ ）", [["internal energy", "内能"], ["gauge pressure", "表压力"], ["specific volume", "比容"], ["absolute pressure", "绝对压力"]]],
+    ["A converging nozzle is a device that increases the velocity of a gas stream; heat dissipation from the gas as it flows through the nozzle is negligible. Taking the nozzle as the system, it is a(n) ( ) system.", "渐缩喷管是使气流速度增大的设备，气体流过喷管时的散热可忽略不计。取喷管为系统，它是一个（ ）系统。", [["open, adiabatic system", "开口绝热系统"], ["isolated system", "孤立系统"], ["losed, non-adiabatic system", "闭口非绝热系统"], ["open, non-adiabatic system", "开口非绝热系统"]]],
+    ["If the absolute pressure of the working substance is known to be 0.21 MPa and the ambient pressure is 0.1 MPa, the measured pressure difference is ( ).", "已知工质的绝对压力为 0.21 MPa，环境压力为 0.1 MPa，则测得的压差为（ ）。", [["gauge pressure = 0.11 MPa", "表压力 = 0.11 MPa"], ["gauge pressure = 0.31 MPa", "表压力 = 0.31 MPa"], ["vacuum = 0.11 MPa", "真空度 = 0.11 MPa"], ["vacuum = 0.31 MPa", "真空度 = 0.31 MPa"]]],
+    ["In the device shown in the figure, the adiabatic system is ( ).（原题配图，此处略）", "如图所示装置中，绝热系统是（ ）。", [["3", ""], ["1+2", ""], ["4", ""], ["3+4", ""]]],
+    ["Among the thermodynamic state properties of a working substance, the parameter that can be measured directly is ( ).", "在工质的热力学状态参数中，可以直接测量的参数是（ ）。", [["internal energy", "内能"], ["entropy", "熵"], ["pressure", "压力"], ["enthalpy", "焓"]]],
+    ["The relationship between the Celsius and Kelvin scales is: ( ).", "摄氏温标与开尔文温标的关系为：（ ）。", [["T=t+273.16", ""], ["T=t+273.15", ""], ["T=t-273.16", ""], ["T=t-273.15", ""]]],
+    ["When no heat is exchanged between a thermodynamic system and its surroundings, the system is a(n) ( ).", "当热力学系统与外界不交换热量时，该系统是（ ）。", [["isolated system", "孤立系统"], ["adiabatic system", "绝热系统"], ["closed system", "闭口系统"], ["open system", "开口系统"]]],
+    ["The temperature scale adopted in thermodynamics is ( ).", "热力学中采用的温标是（ ）。", [["the absolute temperature scale", "绝对温标"], ["the Celsius scale", "摄氏温标"], ["an arbitrary temperature scale", "任意温标"], ["the Fahrenheit scale", "华氏温标"]]]
+  ]},
+  { id:"ch2", short:"第二章", title:"热力学基本定律", key:"", qs:[
+    ["The process of entropy increase must be endothermic.（ ）", "熵增的过程一定是吸热过程。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The coefficient of refrigeration is always greater than 1. （ ）", "制冷系数总是大于 1。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The change of total stored energy of stable flow system is zero. ( )", "稳定流动系统的总储存能变化量为零。（ ）", [["对", "对"], ["错", "错"]]],
+    ["If the entropy of the system is constant, the process must be adiabatic. （ ）", "若系统的熵保持不变，则该过程一定是绝热过程。（ ）", [["对", "对"], ["错", "错"]]],
+    ["In a rigid adiabatic system, the axial work cannot be positive. （ ）", "在刚性绝热系统中，轴功不可能为正值。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The reversible and adiabatic process is a constant entropy process.（ ）", "可逆绝热过程是定熵过程。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The temperature of the gas must rise after it absorbs heat. ( )", "气体吸热后温度一定升高。（ ）", [["对", "对"], ["错", "错"]]],
+    ["In the thermal cycle, the thermal efficiency of the cycle can be 100% if the working medium does not transfer heat to the cold source.（ ）", "在热力循环中，若工质不向冷源放热，则循环热效率可以达到 100%。（ ）", [["对", "对"], ["错", "错"]]],
+    ["Since Q and W are related to the process, (Q－W) is also related to the process.", "由于 Q 和 W 都与过程有关，所以 (Q－W) 也与过程有关。", [["对", "对"], ["错", "错"]]],
+    ["Adiabatic process must be a constant entropy process.( ）", "绝热过程一定是定熵过程。（ ）", [["对", "对"], ["错", "错"]]],
+    ["After the system works externally, its stored energy must be reduced. ( )", "系统对外做功后，其储存能一定减少。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The system does the same work in different processes between the same initial and final states. ( )", "在相同的初态与终态之间，系统经历不同过程时所做的功相同。（ ）", [["对", "对"], ["错", "错"]]],
+    ["For closed systems, there is no enthalpy. ( )", "对于闭口系统，不存在焓。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The higher the thermal efficiency of the cycle is , the greater the net work of the cycle is.（ ）", "循环热效率越高，循环净功越大。（ ）", [["对", "对"], ["错", "错"]]],
+    ["After the gas expands freely, its thermodynamic energy remains unchanged.（ ）", "气体经自由膨胀后，其热力学能保持不变。（ ）", [["对", "对"], ["错", "错"]]],
+    ["If the system state remains unchanged and the system absorbs heat and expands, the thermodynamic energy of the system may change.（ ）", "若系统状态保持不变，而系统吸热并膨胀，则系统的热力学能可能发生变化。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The system changes from the same initial state to the same final state through two processes, one is reversible process, and the other is irreversible process, soΔSirreversible＞ΔSreversible.（ ）", "系统从同一初态经两个过程到达同一终态，其中一个为可逆过程，另一个为不可逆过程，则 ΔSirreversible＞ΔSreversible。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The thermal efficiency of Carnot cycle only depends on the temperature of its heat source and cold source, but has nothing to do with the properties of working medium. （ ）", "卡诺循环的热效率只取决于其热源和冷源的温度，而与工质的性质无关。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The thermal efficiency of all reversible cycles is equal. ( )", "一切可逆循环的热效率都相等。（ ）", [["对", "对"], ["错", "错"]]],
+    ["In a closed system, the greater the pressure of the gas is, the more work is done. ( )", "在闭口系统中，气体的压力越大，所做的功越多。（ ）", [["对", "对"], ["错", "错"]]],
+    ["All thermodynamic processes must follow the first law of thermodynamics and the second law of thermodynamics. （ ）", "一切热力过程都必须遵循热力学第一定律和热力学第二定律。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The second law of thermodynamics point out that heat cannot be transferred from low-temperature heat source to high-temperature heat source. （ ）", "热力学第二定律指出，热量不能从低温热源传递到高温热源。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The higher the temperature of the working medium is, the more heat it has. ( )", "工质的温度越高，所含的热量越多。（ ）", [["对", "对"], ["错", "错"]]],
+    ["If the entropy of the system increases, the process must be irreversible.( )", "若系统的熵增大，则该过程一定是不可逆过程。（ ）", [["对", "对"], ["错", "错"]]],
+    ["By general thermodynamic convention, heat absorbed by the system from the surroundings is ( ), and work done on the system by the surroundings is ( ).", "按热力学的通用约定，系统从外界吸收的热量为（ ），外界对系统所做的功为（ ）。", [["positive / negative", "正 / 负"], ["positive / positive", "正 / 正"], ["negative / positive", "负 / 正"], ["negative / negative", "负 / 负"]]],
+    ["Heat ( ) a state property; pressure ( ) a state property.", "热量（ ）状态参数；压力（ ）状态参数。", [["is not / is not", "不是 / 不是"], ["is not / is", "不是 / 是"], ["is / is", "是 / 是"], ["is / is not", "是 / 不是"]]],
+    ["For a fixed amount of gas undergoing a thermodynamic process, q > 0, Δu > 0, and q < Δu. During this process, the gas ( ).", "一定量的气体经历一热力过程，q > 0，Δu > 0，且 q < Δu。在该过程中，气体（ ）。", [["absorbs heat while expanding", "吸热且膨胀"], ["absorbs heat while being compressed", "吸热且被压缩"], ["rejects heat while being compressed", "放热且被压缩"], ["rejects heat while expanding", "放热且膨胀"]]],
+    ["If the reservoir temperatures remain unchanged and the output work of a Carnot cycle is increased, the thermal efficiency of the Carnot cycle will ( ).", "若热源温度保持不变，而卡诺循环的对外输出功增大，则卡诺循环的热效率将（ ）。", [["remain unchanged", "保持不变"], ["decrease", "降低"], ["indeterminate", "不确定"], ["increase", "提高"]]],
+    ["On a p–v diagram, the area enclosed between the curve of a reversible process and the ordinate (vertical axis) represents the magnitude of ( ).", "在 p–v 图上，可逆过程曲线与纵坐标（垂直轴）之间所围的面积表示（ ）的大小。", [["volume work", "体积功"], ["heat transfer", "传热量"], ["shaft work", "轴功"], ["technical work", "技术功"]]],
+    ["The range of the thermal efficiency of a Carnot cycle is ( ).", "卡诺循环热效率的取值范围是（ ）。", [["greater than 1", "大于 1"], ["greater than 0 and less than 1", "大于 0 且小于 1"], ["greater than 0", "大于 0"], ["less than 0", "小于 0"]]],
+    ["If a closed gas is adiabatic and does work on the surroundings, its internal energy ( ).", "若闭口系统中的气体绝热并向外界做功，则其内能（ ）。", [["may decrease, may increase, or may remain unchanged", "可能减少、可能增加，也可能不变"], ["must decrease", "一定减少"], ["must increase", "一定增加"], ["remains unchanged", "保持不变"]]],
+    ["The thermal efficiency of a Carnot cycle depends on ( ).", "卡诺循环的热效率取决于（ ）。", [["the working substance of the cycle", "循环的工质"], ["the temperature of the heat reservoirs", "热源的温度"], ["the heat absorbed", "吸收的热量"], ["the cycle process", "循环过程"]]],
+    ["On a p–v diagram, the area beneath the curve of a reversible process of an ideal gas represents the ( ) exchanged between the system and its surroundings during that process.", "在 p–v 图上，理想气体可逆过程曲线下方的面积表示该过程中系统与外界交换的（ ）。", [["change in energy", "能量的变化"], ["change in work", "功的变化"], ["change in heat", "热量的变化"], ["change in internal energy", "内能的变化"]]],
+    ["Which of the following quantities is associated with a thermodynamic process? ( )", "下列哪个量是与热力过程有关的量？（ ）", [["specific volume", "比体积"], ["pressure", "压力"], ["work", "功"], ["temperature", "温度"]]],
+    ["Adiabatic throttling is a ( ) process.", "绝热节流是一个（ ）过程。", [["constant-pressure", "定压"], ["constant-enthalpy", "定焓"], ["isenthalpic", "等焓"], ["isobaric", "等压"]]],
+    ["The thermodynamic sign convention for work is: work done by the system on the surroundings is ( ), and work done on the system by the surroundings is ( ).", "功的热力学符号约定为：系统对外界做功为（ ），外界对系统做功为（ ）。", [["positive / positive", "正 / 正"], ["negative / negative", "负 / 负"], ["negative / positive", "负 / 正"], ["positive / negative", "正 / 负"]]],
+    ["A perpetual motion machine of the second kind, violates ( ).", "第二类永动机违反了（ ）。", [["the law of conservation of energy", "能量守恒定律"], ["the law of conservation of matter", "物质守恒定律"], ["the first law of thermodynamics", "热力学第一定律"], ["the second law of thermodynamics", "热力学第二定律"]]],
+    ["On a T–s diagram, for a reversible process of an ideal gas in which entropy decreases, the area beneath the process curve represents the ( ) of the system during that process.", "在 T–s 图上，理想气体熵减小的可逆过程，其过程曲线下方的面积表示该过程中系统的（ ）。", [["work done by the system", "对外做功"], ["external work consumed", "消耗的外功"], ["heat rejected", "放热量"], ["heat absorbed", "吸热量"]]],
+    ["Given T₂ < T₄ < T₃ < T₁, determine the relative magnitudes of the efficiencies of the following cycles. (1) (2) (3) (4)", "已知 T₂ < T₄ < T₃ < T₁，试确定下列各循环热效率的相对大小。(1) (2) (3) (4)", [["η1=η3,η1< η2,η3=η4；", ""], ["η1=η3,η1> η2,η3>η4", ""], ["η1=η2=η3 =η4；", ""], ["η1=η3=η4,η1> η2,", ""]]],
+    ["The way to increase the thermal efficiency of a cycle is to ( ) the temperature of the low-temperature reservoir and ( ) the temperature of the high-temperature reservoir.", "提高循环热效率的方法是（ ）低温热源的温度，（ ）高温热源的温度。", [["lower; raise", "降低；提高"], ["raise; raise", "提高；提高"], ["raise; lower", "提高；降低"], ["lower; lower", "降低；降低"]]]
+  ]},
+  { id:"ch3", short:"第三章", title:"气体与蒸气的热力性质", key:"", qs:[
+    ["Boiling water is always hot.", "沸腾的水总是热的。", [["对", "对"], ["错", "错"]]],
+    ["Compression factor Z>1 indicates that the actual gas is difficult to compress. （ ）", "压缩因子 Z>1 说明实际气体难以压缩。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The molecules of an ideal gas have volume. （ ）", "理想气体的分子本身具有体积。（ ）", [["对", "对"], ["错", "错"]]],
+    ["Air can usually be regarded as an ideal gas. （ ）", "空气通常可视为理想气体。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The gas constant（R） is related not only to the type of gas, but also to the state of the gas ()", "气体常数 R 不仅与气体的种类有关，还与气体的状态有关。（ ）", [["对", "对"], ["错", "错"]]],
+    ["Molar gas constant is a constant for both real gas and ideal gas.", "摩尔气体常数对实际气体和理想气体都是常数。", [["对", "对"], ["错", "错"]]],
+    ["The compressibility factor Z of a real gas cannot be equal to 1. （ ）", "实际气体的压缩因子 Z 不可能等于 1。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The actual gas becomes an ideal gas at the limit state where the pressure tends to zero.", "实际气体在压力趋于零的极限状态下成为理想气体。", [["对", "对"], ["错", "错"]]],
+    ["The thermodynamic energy of ideal gas is related to pressure and specific volume. （ ）", "理想气体的热力学能与压力和比体积有关。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The compression factor Z>1 indicates that the actual gas is easily compressed. （ ）", "压缩因子 Z>1 说明实际气体易于压缩。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The enthalpy of ideal gas is related to both temperature and pressure. （ ）", "理想气体的焓与温度和压力都有关。（ ）", [["对", "对"], ["错", "错"]]],
+    ["Given the temperature and pressure, the state of water vapor can be determined.", "已知温度和压力，即可确定水蒸气的状态。", [["对", "对"], ["错", "错"]]],
+    ["There shall not be steam at - 3 ℃.", "在 -3 ℃ 时不可能存在蒸汽。", [["对", "对"], ["错", "错"]]],
+    ["The formula cp-cv=R can also be applied to real gases.", "cp-cv=R 这一公式也适用于实际气体。", [["对", "对"], ["错", "错"]]],
+    ["There can be liquid water at 500 ℃. （ ）", "在 500 ℃ 时可以存在液态水。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The enthalpy of an ideal gas is a function of ( ).", "理想气体的焓是（ ）的函数。", [["temperature and specific volume", "温度和比体积"], ["specific volume", "比体积"], ["temperature", "温度"], ["pressure", "压力"]]],
+    ["Which of the following is not an equation of state for an ideal gas? ( )", "下列各式哪一个不是理想气体的状态方程？（ ）", [["pV=NRmT", ""], ["pV=mRT", ""], ["pv=RT", ""], ["pV=RT；", ""]]],
+    ["The latent heat of vaporization of water vapor ( ) as the pressure increases.", "随着压力的升高，水蒸气的汽化潜热（ ）。", [["decreases", "减小"], ["increases", "增大"], ["remains unchanged", "保持不变"], ["first increases, then decreases", "先增大后减小"]]],
+    ["After wet vapor undergoes an isothermal expansion process, the change in its internal energy is ( ).", "湿蒸汽经定温膨胀过程后，其内能的变化为（ ）。", [["△U＜0或△U ＞0", ""], ["△U = 0", ""], ["△U＞0", ""], ["△U＜0", ""]]],
+    ["At a specified temperature, if the pressure is below the saturation pressure, the substance is ( ).", "在一定温度下，若压力低于饱和压力，则该物质处于（ ）状态。", [["subcooled liquid", "过冷液体"], ["saturated vapor", "饱和蒸汽"], ["superheated vapor", "过热蒸汽"], ["saturated liquid", "饱和液体"]]],
+    ["The magnitude of the gas constant R depends on ( ).", "气体常数 R 的大小取决于（ ）。", [["he molar mass (molecular weight) of the gas", "气体的摩尔质量（分子量）"], ["the number of atoms constituting the gas molecules", "组成气体分子的原子数"], ["the mass of the gas", "气体的质量"], ["the state in which the gas is located", "气体所处的状态"]]],
+    ["At the same location, the boiling water in an ordinary pot and that in a pressure cooker ( ).", "在同一地点，普通锅中沸腾的水与压力锅中沸腾的水（ ）。", [["have the same temperature but different pressures", "温度相同而压力不同"], ["have different pressures and different temperatures", "压力不同且温度不同"], ["have the same pressure and the same temperature", "压力相同且温度相同"], ["have the same pressure but different temperatures", "压力相同但温度不同"]]],
+    ["The thermodynamic process of an ideal gas is shown in the figure. Determine which statement is incorrect. ( )", "理想气体的热力过程如图所示。试判断下列哪个说法不正确？（ ）", [["u2=u2’=u2’’", ""], ["s2=s2’=s2’’", ""], ["h2=h2’=h2’’", ""], ["T2=T2’=T2’’", ""]]],
+    ["In the van der Waals equation, a/v² is a correction to the pressure that accounts for ( ).", "范德瓦尔斯方程中，a/v² 是对压力的修正项，它考虑了（ ）。", [["the mass of the molecules themselves", "分子本身的质量"], ["the attractive forces between molecules", "分子间的引力"], ["the relative motion between molecules", "分子间的相对运动"], ["the volume occupied by the molecules themselves", "分子本身所占的体积"]]],
+    ["When the temperature is held constant and the pressure changes, which of the following changes occurs in an ideal gas? ( )", "当温度保持不变而压力发生变化时，理想气体会发生下列哪种变化？（ ）", [["The changes in its internal energy, enthalpy and entropy are all non-zero.", "其内能、焓和熵的变化均不为零。"], ["The changes in its internal energy and enthalpy are zero.", "其内能和焓的变化均为零。"], ["The change in its entropy is zero.", "其熵的变化为零。"], ["The changes in its internal energy, enthalpy and entropy are all zero.", "其内能、焓和熵的变化均为零。"]]],
+    ["In the van der Waals equation, v − b is a correction to the space available for free molecular motion that accounts for ( ).", "范德瓦尔斯方程中，v − b 是对分子自由运动空间的修正项，它考虑了（ ）。", [["intermolecular attractive forces", "分子间的引力"], ["intermolecular interaction forces", "分子间的相互作用力"], ["the volume occupied by the molecules themselves", "分子本身所占的体积"], ["intermolecular repulsive forces", "分子间的斥力"]]],
+    ["In a reversible heat-absorption process of an ideal gas, which of the following parameters must increase? ( )", "理想气体在可逆吸热过程中，下列哪个参数一定增大？（ ）", [["pressure", "压力"], ["temperature", "温度"], ["internal energy", "内能"], ["entropy", "熵"]]],
+    ["The dryness fraction x of superheated vapor ( ).", "过热蒸汽的干度 x（ ）。", [["is less than 1", "小于 1"], ["equals 1", "等于 1"], ["is greater than 1", "大于 1"], ["is indeterminate", "不能确定"]]],
+    ["For an ideal gas, the relationship between the specific heat at constant volume cᵥ and the specific heat at constant pressure cₚ is ( ).", "对于理想气体，定容比热容 cᵥ 与定压比热容 cₚ 之间的关系是（ ）。", [["cv=cp+R", ""], ["cp=cv+R", ""], ["cp=cv-R", ""], ["cv=cp", ""]]]
+  ]},
+  { id:"ch4", short:"第四章", title:"气体与蒸气的热力过程", key:"", qs:[
+    ["On the p-v diagram, the slope of the constant temperature line passing through the same point is greater than that of the constant entropy line. （ ）", "在 p-v 图上，过同一点的定温线的斜率大于定熵线的斜率。（ ）", [["对", "对"], ["错", "错"]]],
+    ["On the T-S diagram, the slope of the constant pressure line passing through the same point is greater than that of the constant volume line. （ ）", "在 T-s 图上，过同一点的定压线的斜率大于定容线的斜率。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The range of polytropic index n is between (0, + ∞). （ ）", "多变指数 n 的取值范围为 (0, +∞)。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The temperature of ideal gas remains unchanged after adiabatic throttling.", "理想气体经绝热节流后温度不变。", [["对", "对"], ["错", "错"]]],
+    ["The reversible adiabatic process of an ideal gas is a constant entropy process. （ ）", "理想气体的可逆绝热过程是定熵过程。（ ）", [["对", "对"], ["错", "错"]]],
+    ["The specific heat of an ideal gas in an adiabatic process is ( ).", "理想气体在绝热过程中的比热容为（ ）。", [["∞", ""], ["Cv", ""], ["Cp", ""], ["0", ""]]],
+    ["After a gaseous working substance undergoes throttling, its pressure ( ) and its entropy ( ).", "气体工质经节流后，其压力（ ），熵（ ）。", [["increases; increases", "升高；升高"], ["decreases; increases", "降低；升高"], ["decreases; decreases", "降低；降低"], ["increases; decreases", "升高；降低"]]],
+    ["In an isothermal process of an ideal gas, the relationship among Q, W and Wₜ is ( ).", "理想气体定温过程中，Q、W 与 Wₜ 之间的关系为（ ）。", [["Q=W=Wt", ""], ["Q>W=Wt", ""], ["Q>Wt>W", ""], ["Q=W<Wt", ""]]],
+    ["When an ideal gas expands isothermally, the process must be one of ( ).", "理想气体定温膨胀时，该过程必定是（ ）。", [["heat absorption", "吸热"], ["heat absorption or heat rejection", "吸热或放热"], ["neither heat absorption nor heat rejection", "既不吸热也不放热"], ["heat rejection", "放热"]]],
+    ["A rubber balloon is exposed to the sun; it expands while absorbing heat, and the pressure inside the balloon is proportional to its volume. The process undergone by the gas inside the balloon is ( ).", "橡胶气球放在阳光下，吸热膨胀，气球内压力与其体积成正比，则气球内气体经历的过程为（ ）。", [["a constant-pressure process", "定压过程"], ["a polytropic process", "多变过程"], ["a constant-volume process", "定容过程"], ["an isothermal process", "定温过程"]]],
+    ["On a T–s diagram, passing through the same state point, the constant-pressure process line is ( ) than the constant-volume process line.", "在 T-s 图上，过同一状态点，定压过程线比定容过程线（ ）。", [["either is possible", "均有可能"], ["flatter", "较平坦"], ["steeper", "较陡峭"], ["identical in slope", "斜率相同"]]],
+    ["The actual operating processes of single-stage piston compressors are mostly polytropic compression processes, for which the range of the polytropic exponent n is ( ).", "单级活塞式压气机的实际工作过程多为多变压缩过程，其多变指数 n 的范围为（ ）。", [["1＜n＜k", ""], ["n＞k", ""], ["n=k", ""], ["n=1", ""]]],
+    ["The main purpose of installing an intercooler in a multistage piston compressor is ( ).", "多级活塞式压气机中设置中间冷却器的主要目的是（ ）。", [["to increase the intake volume", "增大吸气量"], ["to eliminate the effect of clearance volume", "消除余隙容积的影响"], ["to raise the discharge pressure", "提高排气压力"], ["to reduce the compression work and lower the discharge temperature", "减小压缩功并降低排气温度"]]],
+    ["In an isothermal process of an ideal gas, the heat absorbed ( ) the work done by the gas on the surroundings.", "理想气体定温过程中，气体吸收的热量（ ）气体对外界所作的功。", [["is greater than", "大于"], ["is less than", "小于"], ["is equal to", "等于"], ["cannot be determined", "无法确定"]]],
+    ["In an isothermal process of an ideal gas, the technical work is ( ) times the expansion work.", "理想气体定温过程中，技术功是膨胀功的（ ）倍。", [["0", ""], ["1", ""], ["2", ""], ["k", ""]]],
+    ["In a nozzle, as the flow velocity of the gas increases, the enthalpy of the working substance ( ) and its temperature ( ).", "在喷管中，随着气体流速增大，工质的焓（ ），温度（ ）。", [["increases; decreases", "增大；降低"], ["decreases; decreases", "降低；降低"], ["remains unchanged; decreases", "不变；降低"], ["increases; increases", "增大；增大"]]],
+    ["When an ideal gas is heated at constant volume, its temperature will ( ).", "理想气体在定容加热时，其温度将（ ）。", [["remlain unchanged", "保持不变"], ["fall", "降低"], ["may rise or may fall", "可能升高也可能降低"], ["rise", "升高"]]],
+    ["The principle for the optimal distribution of the pressure ratio in a two-stage compressor is ( ).", "两级压气机中各级增压比的最佳分配原则是（ ）。", [["the pressure ratio of each stage decreases progressively", "各级增压比依次递减"], ["any distribution is acceptable", "任意分配均可"], ["the pressure ratios of all stages are equal", "各级增压比相等"], ["the pressure ratio of each stage increases progressively", "各级增压比依次递增"]]]
+  ]}
+];
+
+const LETTERS = ['A','B','C','D'];
+const STORAGE_PREFIX = 'thermo-quiz-v1-';
+
+const quizEl = document.getElementById('quiz');
+const tabsEl = document.getElementById('tabs');
+const resetBtn = document.getElementById('resetBtn');
+const resetMini = document.getElementById('resetMini');
+const cnAllBtn = document.getElementById('cnAllBtn');
+const pendingBanner = document.getElementById('pendingBanner');
+const elChapter = document.getElementById('s-chapter');
+const elDone = document.getElementById('s-done');
+const elTotal = document.getElementById('s-total');
+const elOk = document.getElementById('s-ok');
+const elBad = document.getElementById('s-bad');
+const elRate = document.getElementById('s-rate');
+const saveHint = document.getElementById('saveHint');
+
+let storageOK = true;
+try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); } catch (e) { storageOK = false; }
+
+let currentIdx = 0;
+let states = [];
+let currentQs = [];
+let restoring = false;
+let allCnOn = false;
+let flashTimer = null, toastTimer = null;
+
+/* ---------- 工具 ---------- */
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+function chapter() { return CHAPTERS[currentIdx]; }
+function hasKey() { return !!chapter().key; }
+function storeKey() { return STORAGE_PREFIX + chapter().id; }
+function isDone() { return states.length > 0 && states.every(s => s.locked); }
+
+/* ---------- 构建题目 ---------- */
+function buildQuestions(idx) {
+  const c = CHAPTERS[idx];
+  const key = (c.key && c.key.length === c.qs.length) ? c.key : '';
+  return c.qs.map((q, i) => ({
+    id: 'q' + i,
+    en: q[0],
+    cn: q[1],
+    opts: q[2].map(o => ({ en: o[0], cn: o[1] })),
+    kind: q[2].length === 2 ? 'tf' : 'mc',
+    ans: key ? key[i] : null
+  }));
+}
+
+/* ---------- 保存 / 恢复 ---------- */
+function save() {
+  if (restoring || !storageOK) return;
+  const ts = Date.now();
+  try {
+    localStorage.setItem(storeKey(), JSON.stringify({
+      v: 1, ts,
+      data: states.map(s => ({ sel: [...s.sel], locked: s.locked, ok: !!s.ok }))
+    }));
+    showSaved(ts, false);
+  } catch (e) {
+    storageOK = false;
+    saveHint.textContent = '当前浏览器不支持自动保存';
+  }
+}
+function showSaved(ts, restored) {
+  if (!storageOK) return;
+  const t = new Date(ts);
+  const hh = String(t.getHours()).padStart(2,'0');
+  const mm = String(t.getMinutes()).padStart(2,'0');
+  saveHint.textContent = restored ? ('已恢复上次进度 · 保存于 ' + hh + ':' + mm)
+                                  : ('已自动保存 ' + hh + ':' + mm);
+  saveHint.classList.add('flash');
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => saveHint.classList.remove('flash'), 1200);
+}
+function restore() {
+  if (!storageOK) return false;
+  let raw;
+  try { raw = localStorage.getItem(storeKey()); } catch (e) { return false; }
+  if (!raw) return false;
+  let p;
+  try { p = JSON.parse(raw); } catch (e) { return false; }
+  if (!p || p.v !== 1 || !Array.isArray(p.data) || p.data.length !== states.length) return false;
+
+  restoring = true;
+  p.data.forEach((d, qi) => {
+    if (!d || !Array.isArray(d.sel) || !d.sel.length) return;
+    const card = quizEl.children[qi];
+    const L = d.sel[0];
+    const label = card && card.querySelector('.opt[data-letter="' + L + '"]');
+    if (!label) return;
+    label.querySelector('input').checked = true;
+    label.classList.add('sel');
+    states[qi].sel = new Set([L]);
+    if (hasKey() && d.locked) judge(qi, card);
+  });
+  restoring = false;
+  if (p.ts) showSaved(p.ts, true);
+  return true;
+}
+
+/* ---------- 统计 ---------- */
+function updateStats() {
+  const total = states.length;
+  const keyed = hasKey();
+  const done = keyed ? states.filter(s => s.locked).length
+                     : states.filter(s => s.sel.size > 0).length;
+  const ok = states.filter(s => s.ok).length;
+  const bad = states.filter(s => s.locked && !s.ok).length;
+
+  elChapter.textContent = chapter().short + ' ' + chapter().title;
+  elTotal.textContent = total;
+  elDone.textContent = done;
+  elOk.textContent = ok;
+  elBad.textContent = bad;
+  elRate.textContent = (keyed && done) ? (Math.round(ok / done * 100) + '%') : '—';
+
+  document.querySelectorAll('.judge-only').forEach(e => { e.style.display = keyed ? '' : 'none'; });
+  pendingBanner.hidden = keyed;
+  updateTabsDone();
+  updateCommentBtn();
+}
+function updateTabsDone() {
+  const tab = tabsEl.children[currentIdx];
+  if (!tab) return;
+  const span = tab.querySelector('.done-num');
+  if (!span) return;
+  const keyed = hasKey();
+  const done = keyed ? states.filter(s => s.locked).length
+                     : states.filter(s => s.sel.size > 0).length;
+  span.textContent = done + '/' + states.length;
+}
+function refreshAllTabDone() {
+  if (!storageOK) return;
+  CHAPTERS.forEach((c, i) => {
+    const tab = tabsEl.children[i];
+    if (!tab) return;
+    const span = tab.querySelector('.done-num');
+    if (!span) return;
+    let done = 0;
+    try {
+      const raw = localStorage.getItem(STORAGE_PREFIX + c.id);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.data)) {
+          done = c.key ? p.data.filter(d => d && d.locked).length
+                       : p.data.filter(d => d && d.sel && d.sel.length).length;
+        }
+      }
+    } catch (e) {}
+    span.textContent = done + '/' + c.qs.length;
+  });
+}
+
+/* ---------- 渲染 ---------- */
+function renderTabs() {
+  tabsEl.innerHTML = '';
+  CHAPTERS.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (i === currentIdx ? ' active' : '');
+    btn.textContent = c.short;
+    const s = document.createElement('span');
+    s.className = 'done-num';
+    s.textContent = '0/' + c.qs.length;
+    btn.appendChild(s);
+    btn.addEventListener('click', () => switchChapter(i));
+    tabsEl.appendChild(btn);
+  });
+}
+
+function buildUI() {
+  quizEl.innerHTML = '';
+  states = [];
+  currentQs = buildQuestions(currentIdx);
+
+  currentQs.forEach((q, qi) => {
+    states.push({ sel: new Set(), locked: false, ok: false });
+
+    const card = document.createElement('section');
+    card.className = 'card';
+    if (allCnOn) card.classList.add('show-cn');
+
+    /* 题干 */
+    const head = document.createElement('div');
+    head.className = 'q-head';
+    const num = document.createElement('span');
+    num.className = 'num'; num.textContent = qi + 1;
+    const qtext = document.createElement('span');
+    qtext.className = 'q-text'; qtext.textContent = q.en;
+    const tagKind = q.kind === 'tf' ? '<span class="tag k-tf">判断</span>' : '<span class="tag">选择</span>';
+    const toggle = document.createElement('button');
+    toggle.className = 'cn-toggle';
+    toggle.type = 'button';
+    toggle.textContent = '译文';
+    toggle.setAttribute('aria-label', '显示本题中文译文');
+    toggle.addEventListener('click', () => {
+      const on = card.classList.toggle('show-cn');
+      toggle.classList.toggle('on', on);
+      toggle.textContent = on ? '收起' : '译文';
+    });
+    if (allCnOn) toggle.classList.add('on');
+    head.appendChild(num);
+    head.appendChild(qtext);
+    head.insertAdjacentHTML('beforeend', tagKind);
+    head.appendChild(toggle);
+    card.appendChild(head);
+
+    /* 中文题干 */
+    const cn = document.createElement('div');
+    cn.className = 'q-cn';
+    cn.textContent = q.cn;
+    card.appendChild(cn);
+
+    /* 选项 */
+    const optsBox = document.createElement('div');
+    optsBox.className = 'opts';
+    q.opts.forEach((o, oi) => {
+      const L = LETTERS[oi];
+      const label = document.createElement('label');
+      label.className = 'opt';
+      label.dataset.letter = L;
+      label.innerHTML =
+        '<input type="radio" name="q' + qi + '" value="' + L + '">' +
+        '<span class="badge">' + L + '</span>' +
+        '<span class="opt-main"><span class="opt-en"></span>' +
+        (o.cn && o.cn !== o.en ? '<span class="opt-cn"></span>' : '') +
+        '</span>';
+      label.querySelector('.opt-en').textContent = o.en;
+      const cnEl = label.querySelector('.opt-cn');
+      if (cnEl) cnEl.textContent = o.cn;
+
+      const input = label.querySelector('input');
+      input.addEventListener('change', () => pick(qi, L, card, input));
+      optsBox.appendChild(label);
+    });
+    card.appendChild(optsBox);
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback';
+    card.appendChild(fb);
+
+    quizEl.appendChild(card);
+  });
+}
+
+/* ---------- 作答 ---------- */
+function pick(qi, L, card, input) {
+  if (states[qi].locked || !input.checked) return;
+  states[qi].sel = new Set([L]);
+  card.querySelectorAll('.opt').forEach(l => {
+    l.classList.toggle('sel', l.querySelector('input').checked);
+  });
+  if (hasKey()) judge(qi, card);
+  else { updateStats(); save(); }
+}
+
+function judge(qi, card) {
+  if (states[qi].locked) return;
+  const q = currentQs[qi];
+  const mine = states[qi].sel;
+  const ans = q.ans;
+  const ok = mine.size === 1 && mine.has(ans);
+
+  states[qi].locked = true;
+  states[qi].ok = ok;
+  card.classList.add(ok ? 'ok' : 'bad');
+
+  card.querySelectorAll('.opt').forEach(l => {
+    const L = l.dataset.letter;
+    l.classList.remove('sel');
+    l.classList.add('done');
+    l.querySelector('input').disabled = true;
+    if (L === ans) l.classList.add('correct');
+    else if (mine.has(L)) l.classList.add('wrong');
+  });
+
+  const fb = card.querySelector('.feedback');
+  const ansText = q.kind === 'tf'
+    ? ans + '（' + q.opts[LETTERS.indexOf(ans)].en + '）'
+    : ans;
+  fb.style.display = 'block';
+  fb.innerHTML = ok
+    ? '✅ 回答正确　正确答案：<span class="ans">' + ansText + '</span>'
+    : '❌ 回答错误　正确答案：<span class="ans">' + ansText + '</span>　你的选择：' + [...mine].join('') + '';
+
+  updateStats();
+  save();
+
+  if (!restoring && isDone()) showResult();
+}
+
+/* ---------- 切换 / 重置 ---------- */
+function switchChapter(idx) {
+  if (currentIdx === idx && quizEl.children.length) return;
+  save();
+  currentIdx = idx;
+  [...tabsEl.children].forEach((t, i) => t.classList.toggle('active', i === idx));
+  allCnOn = false;
+  cnAllBtn.textContent = '显示全部译文';
+  buildUI();
+  restore();
+  updateStats();
+  refreshAllTabDone();
+  saveHint.textContent = storageOK ? ('【' + chapter().short + '】进度自动保存') : saveHint.textContent;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetChapter(skipConfirm) {
+  if (!skipConfirm && !confirm('确定清空【' + chapter().short + ' ' + chapter().title + '】的所有作答吗？')) return;
+  try { localStorage.removeItem(storeKey()); } catch (e) {}
+  allCnOn = false;
+  cnAllBtn.textContent = '显示全部译文';
+  buildUI();
+  updateStats();
+  save();
+  refreshAllTabDone();
+  showToast('【' + chapter().short + '】已重新开始');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function resetCurrentChapter() { resetChapter(false); }
+
+/* ---------- 全部译文 ---------- */
+function toggleAllCn() {
+  allCnOn = !allCnOn;
+  [...quizEl.children].forEach(card => {
+    card.classList.toggle('show-cn', allCnOn);
+    const btn = card.querySelector('.cn-toggle');
+    if (btn) { btn.classList.toggle('on', allCnOn); btn.textContent = allCnOn ? '收起' : '译文'; }
+  });
+  cnAllBtn.textContent = allCnOn ? '隐藏全部译文' : '显示全部译文';
+}
+
+/* ---------- 章节评语 ---------- */
+const COMMENTS = {
+  t1: { emoji: '🫠', tier: '未及格 · 菜就多练', tag: '菜就多练', lines: ['没过线，公式和概念都得再捋一遍。','这章还没进脑子，回去把错题看懂。','先把错的几道弄明白，再刷一遍。'] },
+  t2: { emoji: '🙂', tier: '及格 · 稳住别飘', tag: '及格万岁', lines: ['低空掠过，60 分万岁是会上瘾的。','过了线，但错的几道说明基础还漏风。','及格只是及格，别急着收工。'] },
+  t3: { emoji: '😎', tier: '良好 · 有点东西', tag: '有点东西，但不多', lines: ['主干抓到了，细节还在漏水。','离优秀只差临门一脚。','这分数已经能唬住室友了。'] },
+  t4: { emoji: '🔥', tier: '优秀 · 差一口气', tag: '就差一口气', lines: ['只差满分，错的那道正盯着你。','这水平可以带人复习了。','剩下的都是边角料，下次全收。'] },
+  t5: { emoji: '🏆', tier: '满分 · 你过关！', tag: '无懈可击', lines: ['全对，本章直接通关。','一道没漏，建议去给室友讲题。','满分退场，页面都替你鼓掌了。'] }
+};
+function pickTier(pct) {
+  if (pct >= 100) return 't5';
+  if (pct >= 90) return 't4';
+  if (pct >= 80) return 't3';
+  if (pct >= 60) return 't2';
+  return 't1';
+}
+
+const resultMask = document.getElementById('resultMask');
+const commentBtn = document.getElementById('commentBtn');
+
+function updateCommentBtn() {
+  commentBtn.classList.toggle('show', hasKey() && isDone());
+}
+function showResult() {
+  if (!hasKey()) return;
+  const total = states.length;
+  const ok = states.filter(s => s.ok).length;
+  const pct = total ? ok / total * 100 : 0;
+  const tier = pickTier(pct);
+  const c = COMMENTS[tier];
+  const shown = Math.floor(pct + 1e-6);
+
+  resultMask.dataset.tier = tier;
+  resultMask.setAttribute('aria-hidden', 'false');
+  document.getElementById('resultEmoji').textContent = c.emoji;
+  document.getElementById('resultPct').textContent = shown;
+  document.getElementById('resultTier').textContent = c.tier;
+  document.getElementById('resultTag').textContent = c.tag;
+  document.getElementById('resultSay').textContent = c.lines[Math.floor(Math.random() * c.lines.length)];
+  document.getElementById('resultMeta').textContent =
+    '【' + chapter().short + ' ' + chapter().title + '】答对 ' + ok + '/' + total + ' 题 · 正确率 ' + shown + '%';
+  document.getElementById('resultNext').textContent =
+    currentIdx === CHAPTERS.length - 1 ? '回到第一章' : '下一章';
+
+  resultMask.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('resultNext').focus(), 80);
+}
+function hideResult() {
+  resultMask.classList.remove('show');
+  resultMask.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('resultClose').addEventListener('click', hideResult);
+document.getElementById('resultNext').addEventListener('click', () => {
+  hideResult();
+  switchChapter((currentIdx + 1) % CHAPTERS.length);
+});
+document.getElementById('resultRedo').addEventListener('click', () => { hideResult(); resetChapter(true); });
+commentBtn.addEventListener('click', showResult);
+resultMask.addEventListener('click', e => { if (e.target === resultMask) hideResult(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && resultMask.classList.contains('show')) hideResult();
+});
+
+/* ---------- 初始化 ---------- */
+renderTabs();
+buildUI();
+restore();
+updateStats();
+refreshAllTabDone();
+
+resetBtn.addEventListener('click', resetCurrentChapter);
+resetMini.addEventListener('click', resetCurrentChapter);
+cnAllBtn.addEventListener('click', toggleAllCn);
+
+</script>
+</body>
+</html>
