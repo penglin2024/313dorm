@@ -432,11 +432,11 @@
         </div>
       </div>
 
-      <div class="player-card card-pyro is-offline">
-        <div class="avatar"><div style="background:linear-gradient(135deg,#e6e9ef,#9aa3b2);"></div></div>
+      <div class="player-card card-pyro" data-quiz="thermo-quiz-v1-" data-total="114">
+        <div class="avatar"><div style="background:linear-gradient(135deg,#eaf0f6,#8fa8c4);"></div></div>
         <div class="info">
           <div class="name">工程热力学</div>
-          <div class="chapters">题库准备中</div>
+          <div class="chapters">共 4 章 · 114 题</div>
         </div>
         <div class="actions">
           <div class="accuracy">
@@ -444,9 +444,9 @@
               <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
               <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
             </svg>
-            未上线
+            未开始
           </div>
-          <button class="join-btn" type="button" disabled>敬请期待</button>
+          <a class="join-btn" href="工程热力学习题.html">开始练习</a>
         </div>
       </div>
 
@@ -514,8 +514,12 @@
         chapters++;
         for (const item of parsed.data) {
           if (!item) continue;
-          if (item.ok === true) { answered++; correct++; }
-          else if (item.ok === false) { answered++; }
+          // 以 locked 判断是否真的作答过：未作答的题也可能存着 ok:false
+          const judged = item.locked === true ||
+            (item.locked === undefined && item.ok !== null && item.ok !== undefined);
+          if (!judged) continue;
+          answered++;
+          if (item.ok === true) correct++;
         }
       }
     } catch (e) {
