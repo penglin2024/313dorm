@@ -656,6 +656,7 @@ try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); } catch (
 
 let currentIdx = 0;
 let states = [];
+let session = null;
 let currentQs = [];
 let restoring = false;
 let allCnOn = false;
@@ -669,23 +670,66 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
 }
+
+function range(n) { const a = []; for (let i = 0; i < n; i++) a.push(i); return a; }
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function isPerm(a, n) {
+  if (!Array.isArray(a) || a.length !== n) return false;
+  const seen = {};
+  for (const v of a) {
+    if (!Number.isInteger(v) || v < 0 || v >= n || seen[v]) return false;
+    seen[v] = 1;
+  }
+  return true;
+}
 function chapter() { return CHAPTERS[currentIdx]; }
 function hasKey() { return !!chapter().key; }
 function storeKey() { return STORAGE_PREFIX + chapter().id; }
 function isDone() { return states.length > 0 && states.every(s => s.locked); }
 
 /* ---------- 构建题目 ---------- */
-function buildQuestions(idx) {
+function buildQuestions(idx, sess) {
   const c = CHAPTERS[idx];
   const key = (c.key && c.key.length === c.qs.length) ? c.key : '';
-  return c.qs.map((q, i) => ({
-    id: 'q' + i,
-    en: q[0],
-    cn: q[1],
-    opts: q[2].map(o => ({ en: o[0], cn: o[1] })),
-    kind: q[2].length === 2 ? 'tf' : 'mc',
-    ans: key ? key[i] : null
-  }));
+  const n = c.qs.length;
+
+  // 题目顺序：没有会话（首次进入 / 重置）就重新洗牌
+  const order = (sess && isPerm(sess.order, n)) ? sess.order.slice() : shuffle(range(n));
+
+  // 选项顺序：逐题洗牌，答案字母随之换算到新位置
+  const optOrder = {};
+  for (const i of order) {
+    const cnt = c.qs[i][2].length;
+    const saved = (sess && sess.optOrder) ? sess.optOrder[i] : null;
+    optOrder[i] = isPerm(saved, cnt) ? saved.slice() : shuffle(range(cnt));
+  }
+
+  const qs = order.map(i => {
+    const q = c.qs[i];
+    const perm = optOrder[i];
+    const origAns = key ? LETTERS.indexOf(key[i]) : -1;
+    const dispAns = origAns >= 0 ? perm.indexOf(origAns) : -1;
+    return {
+      id: 'q' + i,
+      src: i,
+      en: q[0],
+      cn: q[1],
+      opts: perm.map(j => ({ en: q[2][j][0], cn: q[2][j][1] })),
+      kind: q[2].length === 2 ? 'tf' : 'mc',
+      ans: dispAns >= 0 ? LETTERS[dispAns] : null
+    };
+  });
+
+  return { order, optOrder, qs };
 }
 
 /* ---------- 保存 / 恢复 ---------- */
@@ -694,7 +738,9 @@ function save() {
   const ts = Date.now();
   try {
     localStorage.setItem(storeKey(), JSON.stringify({
-      v: 1, ts,
+      v: 2, ts,
+      order: session ? session.order : [],
+      optOrder: session ? session.optOrder : {},
       data: states.map(s => ({ sel: [...s.sel], locked: s.locked, ok: !!s.ok }))
     }));
     showSaved(ts, false);
@@ -721,7 +767,11 @@ function restore() {
   if (!raw) return false;
   let p;
   try { p = JSON.parse(raw); } catch (e) { return false; }
-  if (!p || p.v !== 1 || !Array.isArray(p.data) || p.data.length !== states.length) return false;
+  if (!p || p.v !== 2 || !Array.isArray(p.data) || p.data.length !== chapter().qs.length) return false;
+
+  // 用保存时的题目/选项顺序重建，否则作答会错位到别的题上
+  if (isPerm(p.order, chapter().qs.length)) buildUI({ order: p.order, optOrder: p.optOrder });
+  if (p.data.length !== states.length) return false;
 
   restoring = true;
   p.data.forEach((d, qi) => {
@@ -809,10 +859,12 @@ function renderTabs() {
   });
 }
 
-function buildUI() {
+function buildUI(sess) {
   quizEl.innerHTML = '';
   states = [];
-  currentQs = buildQuestions(currentIdx);
+  const built = buildQuestions(currentIdx, sess);
+  currentQs = built.qs;
+  session = { order: built.order, optOrder: built.optOrder };
 
   currentQs.forEach((q, qi) => {
     states.push({ sel: new Set(), locked: false, ok: false });
