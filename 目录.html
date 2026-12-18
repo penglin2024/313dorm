@@ -450,6 +450,17 @@
         </div>
       </div>
 
+      <div class="player-card card-anemo" data-noacc="1">
+        <div class="avatar"><div style="background:linear-gradient(135deg,#e9f1ff,#a9c4f0);"></div></div>
+        <div class="info">
+          <div class="name">工程热力学简答题</div>
+          <div class="chapters">共 25 题 · 英文题目 · 译文 / 参考答案</div>
+        </div>
+        <div class="actions">
+          <a class="join-btn" href="工程热力学简答题.html">查看题目</a>
+        </div>
+      </div>
+
       <div class="player-card card-pyro is-offline">
         <div class="avatar"><div style="background:linear-gradient(135deg,#e6efe6,#93b78c);"></div></div>
         <div class="info">
@@ -549,6 +560,7 @@
       const total = Number(card.getAttribute('data-total')) || 0;
 
       if (!prefix) {
+        if (card.hasAttribute('data-noacc')) return;
         setAccuracy(card, '未上线', '题库还在准备中');
         return;
       }
