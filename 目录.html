@@ -321,6 +321,26 @@
   .join-btn:disabled:hover { background: #fff; box-shadow: none; }
   .join-btn:disabled:active { transform: none; }
 
+  /* ================= 已考完的科目 ================= */
+  .player-card[data-finished="1"] { cursor: pointer; }
+  .player-card[data-finished="1"] .join-btn {
+    background: #eef1f6; color: #6b7280; box-shadow: none;
+  }
+  .player-card[data-finished="1"] .join-btn:hover {
+    background: #e4e8ef; box-shadow: none; color: #6b7280;
+  }
+  .finish-toast {
+    position: fixed; left: 50%; bottom: 36px;
+    transform: translate(-50%, 16px);
+    background: #1f2937; color: #fff;
+    padding: 12px 24px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; letter-spacing: .04em;
+    white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.28);
+    opacity: 0; pointer-events: none; z-index: 999;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .finish-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
   /* ================= 右下角标识 ================= */
   .powered-by {
     position: absolute;
@@ -432,7 +452,7 @@
         </div>
       </div>
 
-      <div class="player-card card-pyro" data-quiz="thermo-quiz-v1-" data-total="114">
+      <div class="player-card card-pyro" data-quiz="thermo-quiz-v1-" data-total="114" data-finished="1">
         <div class="avatar"><div style="background:linear-gradient(135deg,#eaf0f6,#8fa8c4);"></div></div>
         <div class="info">
           <div class="name">工程热力学</div>
@@ -446,18 +466,18 @@
             </svg>
             未开始
           </div>
-          <a class="join-btn" href="工程热力学习题.html">开始练习</a>
+          <button class="join-btn" type="button">已考完</button>
         </div>
       </div>
 
-      <div class="player-card card-anemo" data-noacc="1">
+      <div class="player-card card-anemo" data-noacc="1" data-finished="1">
         <div class="avatar"><div style="background:linear-gradient(135deg,#e9f1ff,#a9c4f0);"></div></div>
         <div class="info">
           <div class="name">工程热力学简答题</div>
           <div class="chapters">共 25 题 · 英文题目 · 译文 / 参考答案</div>
         </div>
         <div class="actions">
-          <a class="join-btn" href="工程热力学简答题.html">查看题目</a>
+          <button class="join-btn" type="button">已考完</button>
         </div>
       </div>
 
@@ -634,6 +654,38 @@
   if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); apply(); });
 
   apply();
+})();
+
+/* =========================================================
+   已考完的科目：点击入口只提示，不进入页面
+   ========================================================= */
+(function () {
+  'use strict';
+  const cards = document.querySelectorAll('.player-card[data-finished="1"]');
+  if (!cards.length) return;
+
+  let toast = document.querySelector('.finish-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'finish-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+  }
+  let timer = null;
+  function showFinishToast() {
+    toast.textContent = '🎉 恭喜完成考试！';
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('show'); }, 2400);
+  }
+
+  cards.forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      e.preventDefault();
+      showFinishToast();
+    });
+  });
 })();
 </script>
 
