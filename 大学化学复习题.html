@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html data-page-node-id="puQUK5mxrLyBdWljAGCtSI" lang="zh-CN"><head data-page-node-id="8PyWb8EehQQc0Bz98mWZvU">
+<meta data-page-node-id="0nkI3nz6YadsZpGYqCxhz4" charset="UTF-8">
+<meta data-page-node-id="E7BY1p528Y5KEJv4CUqI8U" name="viewport" content="width=device-width, initial-scale=1">
+<title data-page-node-id="8hpySPSCTKvbZB2XCo9Luw" data-pnid-children="T1VK71Vk9hzhIs4QJLJmUs">大学化学复习题 · 互动题库</title>
+<style data-page-node-id="6oSf7zmJYkYpDMbdm9xtCf" data-pnid-children="SuD8PWjbHJoP39UwmRn2Is">
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f2f4f8;
+    color: #1f2937;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 16px 16px 90px; }
+
+  /* ---------- 优雅展开（grid 0fr↔1fr，平滑插值真实高度） ---------- */
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .pw {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows .42s cubic-bezier(.4,0,.2,1),
+                opacity .34s ease;
+  }
+  .pw.hidden { grid-template-rows: 0fr; opacity: 0; }
+  .pw > .panel { min-height: 0; overflow: hidden; }
+
+  /* ---------- 标题（不吸附） ---------- */
+  .title-area {
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .title-area h1 { margin: 0 0 3px; font-size: 18px; letter-spacing: .4px; }
+  .title-area p { margin: 0; font-size: 12px; opacity: .88; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin: 0 0 9px; padding: 4px 11px 4px 8px;
+    font-size: 12px; font-weight: 500; line-height: 1.5;
+    color: #fff; text-decoration: none;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 999px;
+    transition: background .18s, border-color .18s, transform .18s;
+  }
+  .back-link:hover { background: rgba(255,255,255,.3); border-color: rgba(255,255,255,.5); transform: translateX(-2px); }
+  .back-link svg { width: 13px; height: 13px; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; }
+  #subtitle { font-size: 13px; font-weight: 600; opacity: .96; font-variant-numeric: tabular-nums; }
+
+  /* ---------- 章节标签栏 ---------- */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  @media (min-width: 768px) {
+    .tabs-bar { flex-wrap: wrap; overflow-x: visible; scroll-snap-type: none; }
+  }
+  .tab {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    color: #4b5563;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: none;
+    transition: background .15s, border-color .15s;
+  }
+  .tab:hover { background: #eef2ff; border-color: #c7d2fe; }
+  .tab.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .tab .done-num {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 11px;
+    background: rgba(0,0,0,.08);
+    padding: 0 5px;
+    border-radius: 5px;
+  }
+  .tab.active .done-num { background: rgba(255,255,255,.25); }
+
+  /* ---------- 吸顶统计条 ---------- */
+  .stats-bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 16px;
+    margin: 0 -16px 8px;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    font-size: 13px;
+  }
+  .chapter-name {
+    flex: none;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #4f46e5;
+    padding-right: 10px;
+    border-right: 1px solid #e5e7eb;
+  }
+  .stat-items {
+    display: flex;
+    gap: 13px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .stat-items span { white-space: nowrap; color: #4b5563; }
+  .stat-items b { font-weight: 800; font-size: 14px; }
+  .stat-items .ok b   { color: #15803d; }
+  .stat-items .bad b  { color: #b91c1c; }
+  .stat-items .rate b { color: #4f46e5; }
+
+  .reset-mini {
+    flex: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .reset-mini:hover { background: #fee2e2; }
+
+  #saveHint {
+    font-size: 12px;
+    color: #6b7280;
+    padding: 0 4px 8px;
+    transition: color .25s;
+  }
+  #saveHint.flash { color: #15803d; }
+
+  /* ---------- 题卡 ---------- */
+  .card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    transition: border-color .2s ease, background .2s ease;
+    animation: cardIn .5s ease both;
+    animation-delay: calc(var(--i, 0) * 28ms);
+  }
+  .card.ok  { border-color: #86efac; background: #f6fef9; }
+  .card.bad { border-color: #fca5a5; background: #fff7f7; }
+
+  .q-head { display: flex; gap: 8px; align-items: flex-start; font-size: 15.5px; font-weight: 600; }
+  .num {
+    flex: none;
+    min-width: 26px; height: 24px;
+    padding: 0 5px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #eef2ff; color: #4f46e5;
+    border-radius: 7px; font-size: 13px; font-weight: 700;
+    transition: background .2s, color .2s;
+    margin-top: 1px;
+  }
+  .card.ok .num  { background: #dcfce7; color: #15803d; }
+  .card.bad .num { background: #fee2e2; color: #b91c1c; }
+
+  .q-text { flex: 1; min-width: 0; }
+  .q-text p { margin: 0; }
+  .q-text p + p { margin-top: 5px; }
+
+  .q-tools { flex: none; display: flex; align-items: center; gap: 5px; margin-left: 2px; }
+
+  .tag {
+    flex: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: #b45309;
+    background: #fef3c7;
+    border-radius: 5px;
+    padding: 1px 6px;
+    margin-left: 2px;
+    transform: translateY(-1px);
+    white-space: nowrap;
+  }
+  .tag.k-tf { color: #4338ca; background: #eef2ff; }
+  .tag.k-other { color: #4b5563; background: #f3f4f6; }
+
+  .opts { margin-top: 6px; }
+  .opt {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 9px 12px;
+    margin-top: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14.5px;
+    transition: background .15s ease, border-color .15s ease;
+    user-select: none;
+  }
+  .opt:hover:not(.done) { background: #f8fafc; border-color: #c7d2fe; }
+  .opt input { display: none; }
+  .badge {
+    flex: none;
+    width: 22px; height: 22px; margin-top: 1px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: #e5e7eb; color: #374151;
+    font-size: 12.5px; font-weight: 700;
+    transition: background .15s, color .15s;
+  }
+  .opt.sel     { background: #eef2ff; border-color: #818cf8; }
+  .opt.sel .badge { background: #6366f1; color: #fff; }
+  .opt.correct { background: #ecfdf5; border-color: #34d399; }
+  .opt.correct .badge { background: #10b981; color: #fff; }
+  .opt.wrong   { background: #fef2f2; border-color: #f87171; }
+  .opt.wrong .badge { background: #ef4444; color: #fff; }
+  .opt.done { cursor: default; }
+  .opt.done:hover { background: inherit; border-color: inherit; }
+
+  .opt-main { display: block; flex: 1; min-width: 0; }
+  .opt-en { display: block; }
+  .pw > .opt-cn {
+    margin-top: 1px;
+    font-size: 12.5px; color: #94a3b8; line-height: 1.5;
+    transition: margin-top .42s cubic-bezier(.4,0,.2,1);
+  }
+  .pw.hidden > .opt-cn { margin-top: 0; }
+  .opt.correct .opt-cn { color: #059669; }
+  .opt.wrong .opt-cn { color: #dc2626; }
+
+  .pw > .feedback {
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border-left: 3px solid #cbd5e1;
+    font-size: 14px;
+    transition: margin-top .42s cubic-bezier(.4,0,.2,1),
+                padding .42s cubic-bezier(.4,0,.2,1),
+                background .2s ease, border-color .2s ease;
+  }
+  .pw.hidden > .feedback { margin-top: 0; padding-top: 0; padding-bottom: 0; }
+  .card.ok .feedback  { background: #f0fdf4; border-left-color: #34d399; }
+  .card.bad .feedback { background: #fef2f2; border-left-color: #f87171; }
+  .feedback .ans { font-weight: 700; color: #4f46e5; letter-spacing: 1px; }
+  .feedback .hint { color: #6b7280; margin-top: 4px; font-size: 13.5px; line-height: 1.7; }
+
+  /* ---------- 中英对照 ---------- */
+  .cn-toggle, .ans-toggle {
+    flex: none; margin: 0;
+    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .5px;
+    padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s, transform .1s;
+  }
+  .cn-toggle { border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca; }
+  .cn-toggle:hover { background: #e0e7ff; }
+  .cn-toggle.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .ans-toggle { border: 1px solid #bbf7d0; background: #ecfdf5; color: #047857; }
+  .ans-toggle:hover { background: #d1fae5; }
+  .ans-toggle.on { background: #10b981; color: #fff; border-color: #10b981; }
+  .cn-toggle:active, .ans-toggle:active { transform: translateY(1px); }
+
+  .pw > .q-cn {
+    margin-top: 9px; padding: 7px 11px;
+    font-size: 13.5px; color: #475569; line-height: 1.7;
+    background: #f7f8fc; border-left: 3px solid #c7d2fe;
+    border-radius: 0 8px 8px 0;
+    transition: margin-top .42s cubic-bezier(.4,0,.2,1),
+                padding .42s cubic-bezier(.4,0,.2,1);
+  }
+  .pw.hidden > .q-cn { margin-top: 0; padding-top: 0; padding-bottom: 0; }
+  .q-cn p { margin: 0; }
+  .q-cn p + p { margin-top: 4px; }
+
+  /* ---------- 填空 / 简答 / 计算 答案区 ---------- */
+  .pw > .answer-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border-left: 3px solid #818cf8;
+    font-size: 14px;
+    color: #374151;
+    transition: margin-top .42s cubic-bezier(.4,0,.2,1),
+                padding .42s cubic-bezier(.4,0,.2,1);
+  }
+  .pw.hidden > .answer-box { margin-top: 0; padding-top: 0; padding-bottom: 0; }
+  .answer-box .answer-title {
+    font-size: 12px; font-weight: 700; color: #4338ca;
+    letter-spacing: .5px; margin-bottom: 6px;
+  }
+  .answer-body { font-size: 14px; line-height: 1.78; color: #374151; }
+  .answer-body p { margin: 0 0 6px; }
+  .answer-body p:last-child { margin-bottom: 0; }
+  .answer-body ul, .answer-body ol { margin: 5px 0 8px; padding-left: 1.25em; }
+  .answer-body li { margin: 3px 0; padding-left: 2px; }
+  .answer-body li::marker { color: #6366f1; }
+  .answer-body strong { color: #3730a3; font-weight: 700; }
+
+  .blank-list { display: grid; gap: 5px; margin: 2px 0 8px; padding: 0; list-style: none; }
+  .blank-list li { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 0; }
+  .blank-no {
+    display: grid; place-items: center; flex: none;
+    width: 22px; height: 22px; margin-top: 1px;
+    color: #4338ca; font-size: 11px; font-weight: 700;
+    background: #e0e7ff; border-radius: 50%;
+  }
+  .blank-answer-text { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 7px; }
+  .blank-answer-text strong { color: #3730a3; font-weight: 700; }
+  .blank-answer-text small { color: #94a3b8; font-family: Georgia, "Times New Roman", serif; font-size: 12.5px; font-style: italic; }
+  .answer-explain {
+    margin-top: 8px !important; padding-top: 7px;
+    color: #6b7280 !important; font-size: 13px !important;
+    border-top: 1px dashed #d1d5db;
+  }
+  .answer-explain b { color: #4338ca; margin-right: 4px; }
+
+  .steps { display: flex; flex-direction: column; gap: 8px; margin: 3px 0 8px; }
+  .step { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: start; gap: 8px; }
+  .step-no {
+    display: grid; place-items: center; width: 20px; height: 20px; margin-top: 3px;
+    color: #4338ca; font-size: 10.5px; font-weight: 700;
+    background: #e0e7ff; border-radius: 50%;
+  }
+  .step-body p { margin: 0 0 4px; }
+  .eq {
+    display: block; margin: 4px 0; padding: 6px 9px;
+    overflow-x: auto; white-space: nowrap;
+    font-family: "Cambria Math", "Times New Roman", Cambria, serif;
+    font-size: 14px; line-height: 1.7; color: #1f2937;
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 7px;
+  }
+  .final-answer {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
+    margin-top: 2px; padding: 8px 11px;
+    font-size: 13.8px; font-weight: 700; color: #3730a3;
+    background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px;
+  }
+  .fa-label {
+    padding: 1px 7px; font-size: 10.5px; font-weight: 700;
+    color: #fff; background: #4f46e5; border-radius: 999px;
+  }
+  .note { margin-top: 7px !important; color: #6b7280 !important; font-size: 12.4px !important; }
+
+  .slot {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 20px; margin: 0 2px; padding: 0 5px;
+    font-size: 11px; font-weight: 700; color: #b45309; line-height: 1;
+    vertical-align: 1px; background: #fffbeb; border: 1px dashed #fcd34d; border-radius: 5px;
+  }
+  .latimer {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px;
+    margin: 2px 1px; padding: 2px 8px;
+    font-family: "Cambria Math", "Times New Roman", serif; font-size: 14.5px;
+    background: #f7f8fc; border-radius: 6px;
+  }
+  .latimer .arrow {
+    padding: 0 3px; color: #4f46e5; font-family: inherit; font-size: 10.5px;
+    white-space: nowrap; border-bottom: 1px solid currentColor;
+  }
+
+  /* ---------- 底部按钮 ---------- */
+  .bottom-bar { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+  #commentBtn, #cnAllBtn, #resetBtn {
+    font-family: inherit; font-size: 15px; font-weight: 600;
+    padding: 12px 26px; border-radius: 10px; cursor: pointer;
+    transition: background .15s, filter .15s, transform .1s;
+  }
+  #commentBtn {
+    display: none; border: none; color: #fff;
+    background: linear-gradient(135deg,#4f46e5,#7c3aed);
+    box-shadow: 0 6px 16px rgba(79,70,229,.3);
+  }
+  #commentBtn.show { display: inline-block; }
+  #commentBtn:hover { filter: brightness(1.06); }
+  #cnAllBtn { background: #fff; color: #4338ca; border: 1px solid #c7d2fe; }
+  #cnAllBtn:hover { background: #eef2ff; }
+  #resetBtn { background: #fff; color: #b91c1c; border: 1px solid #fecaca; }
+  #resetBtn:hover { background: #fef2f2; }
+  #commentBtn:active, #cnAllBtn:active, #resetBtn:active { transform: translateY(1px); }
+
+  .foot-note {
+    margin-top: 18px; text-align: center;
+    font-size: 11.5px; color: #9ca3af; line-height: 1.7;
+  }
+
+  /* ---------- Toast ---------- */
+  #toast {
+    position: fixed; left: 50%; bottom: 28px;
+    transform: translate(-50%, 16px);
+    background: #1f2937; color: #fff;
+    padding: 10px 20px; border-radius: 10px;
+    font-size: 14px; opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 1000; box-shadow: 0 6px 20px rgba(0,0,0,.2);
+    max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 章节完成评语弹窗 ---------- */
+  .result-mask {
+    position: fixed; inset: 0; z-index: 900;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    background: rgba(17,24,39,.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .22s;
+  }
+  .result-mask.show { opacity: 1; pointer-events: auto; }
+  .result-card {
+    width: 100%; max-width: 400px;
+    background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15,23,42,.32);
+    transform: translateY(14px) scale(.97);
+    transition: transform .24s cubic-bezier(.2,.9,.3,1.2);
+    text-align: center;
+  }
+  .result-mask.show .result-card { transform: none; }
+  .result-hero { padding: 22px 20px 16px; color: #fff; background: linear-gradient(135deg,#4f46e5,#7c3aed); }
+  .result-mask[data-tier="t1"] .result-hero { background: linear-gradient(135deg,#64748b,#475569); }
+  .result-mask[data-tier="t2"] .result-hero { background: linear-gradient(135deg,#0ea5e9,#4f46e5); }
+  .result-mask[data-tier="t3"] .result-hero { background: linear-gradient(135deg,#4f46e5,#7c3aed); }
+  .result-mask[data-tier="t4"] .result-hero { background: linear-gradient(135deg,#7c3aed,#db2777); }
+  .result-mask[data-tier="t5"] .result-hero { background: linear-gradient(135deg,#f59e0b,#ef4444); }
+  .result-badge {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .5px;
+    padding: 3px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.32);
+  }
+  .result-pct { font-size: 40px; font-weight: 800; letter-spacing: -1.5px; margin-top: 6px; }
+  .result-pct small { font-size: 17px; font-weight: 700; margin-left: 2px; letter-spacing: 0; }
+  .result-tier { font-size: 13px; opacity: .92; margin-top: 1px; }
+  .result-body { padding: 18px 22px 4px; }
+  .result-tag {
+    display: inline-block; font-size: 15px; font-weight: 800;
+    padding: 5px 14px; border-radius: 999px;
+    background: #eef2ff; color: #4338ca;
+  }
+  .result-mask[data-tier="t5"] .result-tag { background: #fef3c7; color: #b45309; }
+  .result-say { margin: 11px 0 0; font-size: 14.5px; color: #374151; line-height: 1.7; }
+  .result-meta { margin-top: 7px; font-size: 12.5px; color: #9ca3af; }
+  .result-actions { display: flex; gap: 9px; padding: 16px 20px 20px; }
+  .result-actions button {
+    flex: 1; font-family: inherit; font-size: 14px; font-weight: 600;
+    padding: 11px 6px; border-radius: 10px; cursor: pointer;
+    border: 1px solid #e5e7eb; background: #f9fafb; color: #374151;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .result-actions button:hover { background: #f3f4f6; border-color: #d1d5db; }
+  .result-actions button.primary {
+    background: linear-gradient(135deg,#4f46e5,#7c3aed); color: #fff; border-color: transparent;
+    box-shadow: 0 6px 16px rgba(79,70,229,.32);
+  }
+  .result-actions button.primary:hover { filter: brightness(1.06); }
+  .result-actions button:active { transform: translateY(1px); }
+  @media (max-width: 420px) {
+    .result-actions { flex-direction: column; }
+    .result-pct { font-size: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .title-area h1 { font-size: 16px; }
+    .tab { font-size: 12px; padding: 5px 9px; }
+    .stats-bar { font-size: 12px; gap: 8px; padding: 8px 12px; margin: 0 -16px 8px; }
+    .chapter-name { font-size: 12.5px; padding-right: 8px; max-width: 140px; }
+    .stat-items { gap: 8px; }
+    .stat-items b { font-size: 13px; }
+    .reset-mini { font-size: 12px; padding: 5px 8px; }
+    .q-head { font-size: 14.5px; }
+    .opt { font-size: 14px; }
+    .cn-toggle, .ans-toggle { font-size: 11px; padding: 3px 8px; }
+    .q-cn { font-size: 13px; }
+    .q-head.has-ans { flex-wrap: wrap; }
+    .q-head.has-ans .q-text { flex: 1 1 calc(100% - 40px); }
+    .q-head.has-ans .q-tools { width: 100%; justify-content: flex-end; margin-top: 3px; }
+    #commentBtn, #cnAllBtn, #resetBtn { font-size: 14px; padding: 11px 18px; }
+  }
+
+  /* ---------- 首次进入免责声明 ---------- */
+  .disclaimer-mask {
+    display: none;
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(18,28,45,.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  html:not(.agreed) .disclaimer-mask { display: flex; }
+  html:not(.agreed) body { overflow: hidden; }
+  .disclaimer-box {
+    max-width: 480px; width: 100%;
+    background: #fff; border-radius: 16px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 18px 60px rgba(0,0,0,.25);
+    animation: dlgIn .32s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes dlgIn {
+    from { opacity: 0; transform: translateY(18px) scale(.96); }
+    to   { opacity: 1; transform: none; }
+  }
+  .disclaimer-box h2 {
+    margin: 0 0 14px; font-size: 19px;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .disclaimer-box .ic {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #fff4e5; color: #d9820b;
+    font-size: 16px; font-weight: 700;
+  }
+  .disclaimer-box p {
+    margin: 0 0 20px; font-size: 14.5px; line-height: 1.9; color: #3c4858;
+    background: #f7f9fc; border: 1px solid #e5e7eb;
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .disclaimer-box .agree {
+    display: block; width: 100%; padding: 11px;
+    font-family: inherit; font-size: 14.5px; font-weight: 600;
+    background: #4f46e5; color: #fff; border: none; border-radius: 9px;
+    cursor: pointer; transition: background .18s ease, transform .1s ease;
+  }
+  .disclaimer-box .agree:hover { background: #4338ca; }
+  .disclaimer-box .agree:active { transform: scale(.98); }
+</style>
+<script>
+try { if (localStorage.getItem('chemDisclaimerAgreed') === '1') document.documentElement.classList.add('agreed'); } catch (e) {}
+</script>
+</head>
+<body data-page-node-id="JTxKzgPbYwlXuhzQUCbb2W">
+<div class="disclaimer-mask" id="disclaimerMask" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+  <div class="disclaimer-box">
+    <h2 id="disclaimerTitle"><span class="ic" aria-hidden="true">!</span>免责声明</h2>
+    <p>由于老师暂未发布翻译和答案，所有翻译和答案由AI完成，可能存在错误。请自行修正或提交反馈。由此导致的试卷失分概不负责。</p>
+    <button class="agree" id="agreeBtn" type="button">我已阅读并同意</button>
+  </div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('agreeBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    try { localStorage.setItem('chemDisclaimerAgreed', '1'); } catch (e) {}
+    document.documentElement.classList.add('agreed');
+  });
+})();
+</script>
+<div data-page-node-id="GFYUD5dIPtYgHKYsP199Vc" class="wrap">
+  <div data-page-node-id="G2quR8fHL5dFAG0QfUfe29" class="title-area">
+    <a class="back-link" href="index.html" aria-label="返回 313 相册">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      313 相册
+    </a>
+    <h1 data-page-node-id="SZHpkRwgfkTOFQD2PQtFvL">大学化学复习题</h1>
+    <p data-page-node-id="8JI36KUDwyf6gdqP9Jps8f" id="subtitle">距开考还有 …</p>
+  </div>
+
+  <div data-page-node-id="HvdSyI1uFPVDPYS0hVVYJZ" class="tabs-bar" id="tabs"></div>
+
+  <div data-page-node-id="SkKGwiHgHK5s7I27a1ObtS" class="stats-bar">
+    <span data-page-node-id="jVyYAFAJVLXRFtVOOqrSfT" class="chapter-name" id="s-chapter">第一章</span>
+    <div data-page-node-id="YviCrJDpcdAKbD4Zp3TGqY" class="stat-items">
+      <span data-page-node-id="SZmkYH8xZRMO8ZLmIZxD5B">已答 <b data-page-node-id="Q6H5jfY8bF3R4E2x1t20lD" id="s-done">0</b>/<b data-page-node-id="JD8fO25QRR66LZu1EuLTub" id="s-total">0</b></span>
+      <span data-page-node-id="Rl1UEHVAOKmBW2UNNaIr8j" class="ok">正确 <b data-page-node-id="kLdiOOq8RVgH1KvApofVIQ" id="s-ok">0</b></span>
+      <span data-page-node-id="HxRlDRNcKNjx0Wv0eb6KKn" class="bad">错误 <b data-page-node-id="hr7rAODPpYyX4EHZCl1dLx" id="s-bad">0</b></span>
+      <span data-page-node-id="XUI9wC9KGrqKOfPuCV9gea" class="rate">正确率 <b data-page-node-id="qUNJ4kCbbLuMj8x247yRto" id="s-rate">—</b></span>
+    </div>
+    <button data-page-node-id="Tj9j4qyLt7VwognZHLbASr" class="reset-mini" id="resetMini" type="button" title="清空本章作答并重新乱序">重置</button>
+  </div>
+
+  <div data-page-node-id="UxMhyLXbKivjKxOdV8kmPt" id="saveHint">进度自动保存在本机</div>
+
+  <main data-page-node-id="5kBWbx3Tg9E8cKy2Sb8ULX" id="quiz"></main>
+
+  <div data-page-node-id="iDCMKdOILFoZoDIf6Qma4H" class="bottom-bar">
+    <button data-page-node-id="klvOcTYwaeqrtuyDSiYmE6" id="commentBtn" type="button">查看本章评语</button>
+    <button data-page-node-id="M91RvkfwdHOBYVbNQCSWrN" id="cnAllBtn" type="button">显示全部译文</button>
+    <button data-page-node-id="nn33h2d0i5zGqDpAalY5wI" id="resetBtn" type="button">重置并乱序</button>
+  </div>
+
+  <p data-page-node-id="r5y9zds4gV72n3WMWKltIL" class="foot-note">重置本章会清空作答并打乱题目与选项顺序（选择、判断始终排在填空、大题前）；已合并原卷 3 处重复题；计算取 p⊖ = 100 kPa。</p>
+</div>
+
+<div data-page-node-id="n0KCzBgOtpIgifrmswvsUD" class="result-mask" id="resultMask" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="resultTag">
+  <div data-page-node-id="7KR0ZASwvXbOxtVhG2NBc4" class="result-card">
+    <div data-page-node-id="lLjeD5PxmPOe2aOvrAwSDl" class="result-hero">
+      <div data-page-node-id="Ffa0n3sU1vIYz3xyP3Vrge" class="result-badge">本章完成</div>
+      <div data-page-node-id="u1dIjuWqDyfJnQdzw23qUa" class="result-pct"><span data-page-node-id="AmpbbvqMlvpzjAa7WnZfmo" id="resultPct">0</span><small data-page-node-id="whvfULs2BnAjwT3ggQQGEh">%</small></div>
+      <div data-page-node-id="oEhJP5U08uysPTHbqjWYMG" class="result-tier" id="resultTier">本章已完成</div>
+    </div>
+    <div data-page-node-id="GATZvXMdlT5l3KcytdEnTt" class="result-body">
+      <div data-page-node-id="F6jiRT6TLqUACf6V9nvmjC" class="result-tag" id="resultTag">评语</div>
+      <p data-page-node-id="BDrR30crgQ2l6Dj2NSBTjC" class="result-say" id="resultSay"></p>
+      <div data-page-node-id="CjS1VmoGJcAeCPABmWc2zE" class="result-meta" id="resultMeta"></div>
+    </div>
+    <div data-page-node-id="MiBTnktNLoYThrn79fnVBH" class="result-actions">
+      <button data-page-node-id="Rd39epx5bS9K1mxsOysmij" id="resultClose" type="button">先看看错题</button>
+      <button data-page-node-id="O0TzyQgdvC6fNqeJ1YHfa0" id="resultRedo" type="button">再来一遍</button>
+      <button data-page-node-id="2zBBxJFrcO6Hs0hSUzhLhU" id="resultNext" class="primary" type="button">下一章</button>
+    </div>
+  </div>
+</div>
+
+<div data-page-node-id="2lO0ogPFBAWSpLC9g73sxJ" id="toast"></div>
+
+<script data-page-node-id="tQgB2ZCTOm9LGCfITQZp6o" data-pnid-children="aDPj3Yk3QCAx0OLDgUM5Xb">
+
+const DATA = [];
+
+/* Compact constructors keep the question bank easy to audit and edit. */
+function mc(id, stem, tr, options, answer, explain, extra) {
+  return {
+    id,
+    type: 'mc',
+    stem,
+    tr,
+    options: options.map((item, index) => ({ k: 'ABCD'[index], t: item[0], tr: item[1] })),
+    answer,
+    explain,
+    ...(extra || {})
+  };
+}
+
+function tf(id, stem, tr, answer, explain, extra) {
+  return { id, type: 'tf', stem, tr, answer, explain, ...(extra || {}) };
+}
+
+function fill(id, stem, tr, blanks, explain, extra) {
+  return {
+    id,
+    type: 'fill',
+    stem,
+    tr,
+    blanks: blanks.map(item => ({ zh: item[0], en: item[1] })),
+    explain,
+    ...(extra || {})
+  };
+}
+
+function short(id, stem, tr, answerHtml, extra) {
+  return { id, type: 'short', stem, tr, answerHtml, ...(extra || {}) };
+}
+
+function calc(id, stem, tr, answerHtml, extra) {
+  return { id, type: 'calc', stem, tr, answerHtml, ...(extra || {}) };
+}
+
+const PARTS = {
+  mc: { type: 'mc', title: '单项选择题', en: 'Choose the best answer' },
+  fill: { type: 'fill', title: '填空题', en: 'Fill in the blanks' },
+  tf: { type: 'tf', title: '判断题', en: 'True or false' },
+  short: { type: 'short', title: '简答题', en: 'Answer the following questions' },
+  calc: { type: 'calc', title: '计算题', en: 'Calculation' }
+};
+
+
+DATA.push({
+  id: 'ch1',
+  index: '01',
+  navTitle: '化学常识篇',
+  navMeta: '第一章',
+  kicker: 'CHAPTER 01 · FOUNDATIONS',
+  title: '化学常识篇',
+  en: 'Chemistry in Everyday Life',
+  desc: '玻璃、小苏打、水硬度与纳米材料——先把生活里的化学常识稳稳拿下。',
+  parts: [
+    {
+      ...PARTS.mc,
+      questions: [
+        mc(
+          'ch1-mc-1',
+          'One of the main components of ordinary glass is ( ).',
+          '普通玻璃的主要成分之一是（ ）。',
+          [
+            ['SiO₂', '二氧化硅'],
+            ['Al₂O₃', '氧化铝'],
+            ['NaCl', '氯化钠'],
+            ['CaCO₃', '碳酸钙']
+          ],
+          'A',
+          '普通玻璃（钠钙玻璃）主要由 SiO₂、Na₂SiO₃ 和 CaSiO₃ 组成，其中 SiO₂ 是最主要的成分。Al₂O₃ 主要存在于刚玉、铝土矿中，NaCl 是食盐，CaCO₃ 是石灰石的主要成分。'
+        ),
+        mc(
+          'ch1-mc-2',
+          'Which of the following is NOT a major greenhouse gas? ( )',
+          '下列哪种气体不是主要的温室气体？（ ）',
+          [
+            ['N₂O', '一氧化二氮'],
+            ['CH₄', '甲烷'],
+            ['CO₂', '二氧化碳'],
+            ['O₂', '氧气']
+          ],
+          'D',
+          'N₂O、CH₄、CO₂ 都属于主要温室气体；O₂ 不是温室气体。'
+        ),
+        mc(
+          'ch1-mc-3',
+          'What is the main component of baking soda? ( )',
+          '小苏打的主要成分是什么？（ ）',
+          [
+            ['NaHCO₃', '碳酸氢钠'],
+            ['Na₂CO₃', '碳酸钠（纯碱）'],
+            ['NaCl', '氯化钠'],
+            ['NaOH', '氢氧化钠']
+          ],
+          'A',
+          '小苏打的化学式是 NaHCO₃（碳酸氢钠）；Na₂CO₃ 俗称纯碱或苏打，二者不能混淆。'
+        ),
+        mc(
+          'ch1-mc-4',
+          'Which two ions are mainly responsible for water hardness? ( )',
+          '水的硬度主要由哪两种离子引起？（ ）',
+          [
+            ['Na⁺ and K⁺', 'Na⁺ 和 K⁺'],
+            ['Fe³⁺ and Al³⁺', 'Fe³⁺ 和 Al³⁺'],
+            ['Ca²⁺ and Mg²⁺', 'Ca²⁺ 和 Mg²⁺'],
+            ['H⁺ and OH⁻', 'H⁺ 和 OH⁻']
+          ],
+          'C',
+          '水的硬度主要由 Ca²⁺、Mg²⁺ 的含量决定，可分为碳酸盐硬度（暂时硬度）和非碳酸盐硬度（永久硬度）。'
+        )
+      ]
+    },
+    {
+      ...PARTS.fill,
+      questions: [
+        fill(
+          'ch1-fill-1',
+          'The change in a state function depends only on the system’s ( {{1}} ) and ( {{2}} ), not on the specific ( {{3}} ) by which the change occurs.',
+          '状态函数的改变量只取决于系统的（ {{1}} ）和（ {{2}} ），而与变化所经历的具体（ {{3}} ）无关。',
+          [
+            ['始态（初始状态）', 'initial state'],
+            ['终态（最终状态）', 'final state'],
+            ['途径（过程）', 'path']
+          ],
+          '状态函数只与始、终态有关，与途径无关；其微小变化可写成全微分。'
+        ),
+        fill(
+          'ch1-fill-2',
+          'The correct operation for diluting concentrated H₂SO₄ is to slowly add ( {{1}} ) to ( {{2}} ) with constant stirring.',
+          '稀释浓硫酸的正确操作是：在不断搅拌下，将（ {{1}} ）缓慢加入（ {{2}} ）中。',
+          [
+            ['浓硫酸', 'concentrated H₂SO₄'],
+            ['水', 'water']
+          ],
+          '“酸入水，沿器壁，慢慢倒，不断搅”。浓硫酸稀释放出大量热，若把水加入浓硫酸，水易局部沸腾而飞溅。'
+        )
+      ]
+    },
+    {
+      ...PARTS.tf,
+      questions: [
+        tf(
+          'ch1-tf-1',
+          'Nanomaterials generally refer to materials with at least one dimension in the 1–100 nm range.',
+          '纳米材料通常指至少有一维尺寸在 1–100 nm 范围内的材料。',
+          true,
+          '纳米材料一般要求在三维中至少有一维处于 1–100 nm 的纳米尺度。'
+        ),
+        tf(
+          'ch1-tf-2',
+          'Vitamin C is reducing and therefore often shows antioxidant action.',
+          '维生素 C 具有还原性，因此常表现出抗氧化作用。',
+          true,
+          '维生素 C（抗坏血酸）易被氧化，可清除自由基，因此常作抗氧化剂。'
+        ),
+        tf(
+          'ch1-tf-3',
+          'O₂ is one of the major greenhouse gases.',
+          'O₂ 是主要温室气体之一。',
+          false,
+          'O₂ 不是温室气体。主要温室气体包括 CO₂、CH₄、N₂O、水蒸气以及含氟温室气体等。'
+        ),
+        tf(
+          'ch1-tf-4',
+          'PM2.5 refers to particulate matter with an aerodynamic diameter no greater than 2.5 μm.',
+          'PM2.5 指空气动力学直径不大于 2.5 μm 的颗粒物。',
+          true,
+          'PM2.5 即细颗粒物，其空气动力学直径 ≤ 2.5 μm。'
+        )
+      ]
+    }
+  ]
+});
+
+
+DATA.push({
+  id: 'ch2',
+  index: '02',
+  navTitle: '热化学与反应速率',
+  navMeta: '第二、三章',
+  kicker: 'CHAPTERS 02–03 · THERMODYNAMICS & KINETICS',
+  title: '化学反应的热效应、方向及限度 & 化学反应速率',
+  en: 'Thermochemistry, Equilibrium & Reaction Kinetics',
+  desc: '平衡常数、反应速率与平衡移动：用一条主线串起热力学方向与动力学快慢。',
+  parts: [
+    {
+      ...PARTS.mc,
+      questions: [
+        mc(
+          'ch2-mc-1',
+          'For the reversible reaction 2A(g) ⇌ B(g) + C(g), ΔH &lt; 0. Which statement about Kp is correct? ( )',
+          '对于可逆反应 2A(g) ⇌ B(g) + C(g)，ΔH &lt; 0。下列关于 Kp 的说法正确的是（ ）。',
+          [
+            ['Kp is independent of temperature.', 'Kp 与温度无关。'],
+            ['Kp increases as the temperature increases.', 'Kp 随温度升高而增大。'],
+            ['Kp decreases as the temperature increases.', 'Kp 随温度升高而减小。'],
+            ['Kp decreases as the pressure of A increases.', 'Kp 随 A 的分压增大而减小。']
+          ],
+          'C',
+          '正反应放热（ΔH &lt; 0），升高温度平衡逆向移动，Kp 减小。Kp 只是温度的函数，与分压无关。'
+        ),
+        mc(
+          'ch2-mc-2',
+          'Given the following reversible reactions and their equilibrium constants:<br>H₂(g) + S(s) ⇌ H₂S(g), K₁⊖;<br>S(s) + O₂(g) ⇌ SO₂(g), K₂⊖.<br>What is the equilibrium constant K⊖ for the reaction H₂(g) + SO₂(g) ⇌ O₂(g) + H₂S(g)? ( )',
+          '已知下列可逆反应及其标准平衡常数：<br>H₂(g) + S(s) ⇌ H₂S(g)，K₁⊖；<br>S(s) + O₂(g) ⇌ SO₂(g)，K₂⊖。<br>反应 H₂(g) + SO₂(g) ⇌ O₂(g) + H₂S(g) 的平衡常数 K⊖ 为（ ）。',
+          [
+            ['K₁⊖ − K₂⊖', 'K₁⊖ − K₂⊖'],
+            ['K₁⊖ · K₂⊖', 'K₁⊖ · K₂⊖'],
+            ['K₁⊖ / K₂⊖', 'K₁⊖ / K₂⊖'],
+            ['K₂⊖ / K₁⊖', 'K₂⊖ / K₁⊖']
+          ],
+          'C',
+          '目标反应 = 反应① + 反应②的逆反应。反应相加时平衡常数相乘，逆反应则取倒数，故 K⊖ = K₁⊖ / K₂⊖。'
+        ),
+        mc(
+          'ch2-mc-3',
+          'The main reason that increasing the temperature increases the reaction rate is that it ( ).',
+          '升高温度能加快反应速率，其主要原因是（ ）。',
+          [
+            ['Increases the total number of molecules per unit volume.', '增大单位体积内的分子总数。'],
+            ['Increases the average potential energy of molecules.', '增大分子的平均势能。'],
+            ['Increases the percentage of activated molecules.', '增大活化分子百分数。'],
+            ['Lowers the activation energy of the reaction.', '降低反应的活化能。']
+          ],
+          'C',
+          '升温使分子能量分布曲线右移、分子平均动能增大，能量不低于 Ea 的活化分子百分数增大，有效碰撞频率显著增加；活化能本身不改变。'
+        ),
+        mc(
+          'ch2-mc-4',
+          'Catalysts increase the reaction rate because they: ( ).',
+          '催化剂能加快反应速率，是因为它们（ ）。',
+          [
+            ['participate in the reaction and change the reaction pathway', '参与反应并改变反应途径'],
+            ['participate in the reaction and change the concentration of products', '参与反应并改变产物浓度'],
+            ['participate in the reaction and change the concentration of reactants', '参与反应并改变反应物浓度'],
+            ['participate in the reaction and change the reaction pressure', '参与反应并改变反应压力']
+          ],
+          'A',
+          '催化剂参与反应、改变反应机理，提供活化能更低的反应途径；反应前后催化剂的质量和化学性质不变，也不改变平衡组成。'
+        ),
+        mc(
+          'ch2-mc-5',
+          'Generally, when the reactant concentration is constant, for every 10 K increase in temperature, the chemical reaction rate increases by ( ).',
+          '通常，当反应物浓度不变时，温度每升高 10 K，化学反应速率约增大到原来的（ ）。',
+          [
+            ['1–3 times.', '1–3 倍。'],
+            ['2–4 times.', '2–4 倍。'],
+            ['4–8 times.', '4–8 倍。'],
+            ['5–7 times.', '5–7 倍。']
+          ],
+          'B',
+          '按 van’t Hoff 经验规则，温度每升高 10 K，反应速率约增大到原来的 2–4 倍（“温度每升高 10 度，速率翻一番”是常用近似）。'
+        ),
+        mc(
+          'ch2-mc-6',
+          'Which of the following statements about chemical kinetics and chemical equilibrium is correct? ( )',
+          '下列关于化学动力学与化学平衡的说法中，正确的是（ ）。',
+          [
+            ['The smaller the activation energy of a chemical reaction, the smaller the rate constant.', '化学反应的活化能越小，速率常数越小。'],
+            ['The activation energies of the forward and reverse reactions are equal in magnitude but opposite in sign.', '正、逆反应的活化能大小相等、符号相反。'],
+            ['Adding a catalyst lowers the activation energy and shifts the equilibrium toward the forward reaction.', '加入催化剂可降低活化能，并使平衡向正反应方向移动。'],
+            ['Both the rate constant k and the equilibrium constant K depend on reaction temperature and the nature of the substances, but not on concentration.', '速率常数 k 与平衡常数 K 都取决于反应温度和物质本性，而与浓度无关。']
+          ],
+          'D',
+          'A 错：Ea 越小，k 越大。B 错：正、逆反应活化能均为正值且一般不相等，二者之差对应 ΔH。C 错：催化剂只加快速率，不使平衡移动。D 对：k、K 均只与温度、反应本性等有关，与浓度无关。'
+        ),
+        mc(
+          'ch2-mc-7',
+          'For which reaction does changing the vessel volume affect equilibrium? ( )',
+          '改变容器体积会使下列哪个反应的平衡发生移动？（ ）',
+          [
+            ['CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g)', 'CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g)'],
+            ['CaCO₃(s) ⇌ CaO(s) + CO₂(g)', 'CaCO₃(s) ⇌ CaO(s) + CO₂(g)'],
+            ['H₂(g) + I₂(g) ⇌ 2HI(g)', 'H₂(g) + I₂(g) ⇌ 2HI(g)'],
+            ['C(s) + O₂(g) ⇌ CO₂(g)', 'C(s) + O₂(g) ⇌ CO₂(g)']
+          ],
+          'B',
+          '只有反应前后气体分子数发生变化（Δn(g) ≠ 0）时，改变体积才会使 Q ≠ K⊖、平衡发生移动。A、C、D 的 Δn(g) 均为 0；B 中生成 CO₂ 气体，Δn(g) = +1，平衡随体积改变而移动。'
+        ),
+        mc(
+          'ch2-mc-8',
+          'The characteristics of chemical equilibrium are: ( ).',
+          '化学平衡的特征是（ ）。',
+          [
+            ['The forward and reverse reaction rates are equal.', '正、逆反应速率相等。'],
+            ['The forward and reverse reaction rates are unequal.', '正、逆反应速率不相等。'],
+            ['It cannot be reached from both directions.', '不能从两个方向达到。'],
+            ['None of the above.', '以上都不对。']
+          ],
+          'A',
+          '化学平衡是动态平衡：v正 = v逆 ≠ 0，且正、逆反应同时进行；平衡可从正、逆两个方向达到，各组分浓度不再随时间变化。'
+        ),
+        mc(
+          'ch2-mc-9',
+          'What is the main role of a catalyst? ( )',
+          '催化剂的主要作用是（ ）。',
+          [
+            ['Increase the equilibrium conversion rate.', '提高平衡转化率。'],
+            ['Change the equilibrium constant.', '改变平衡常数。'],
+            ['Lower the activation energy of the reaction.', '降低反应的活化能。'],
+            ['Be consumed by the reaction.', '被反应消耗。']
+          ],
+          'C',
+          '催化剂的主要作用是降低反应的活化能、加快速率。它不改变平衡常数和平衡转化率，反应前后自身不被净消耗。'
+        ),
+        mc(
+          'ch2-mc-10',
+          'When a chemical reaction is at equilibrium: ( ).',
+          '当化学反应处于平衡状态时（ ）。',
+          [
+            ['J = K⊖.', 'J = K⊖。'],
+            ['J &gt; K⊖.', 'J &gt; K⊖。'],
+            ['J &lt; K⊖.', 'J &lt; K⊖。'],
+            ['None of the above.', '以上都不对。']
+          ],
+          'A',
+          '平衡的定量判据是反应商等于标准平衡常数：J = K⊖。J &lt; K⊖ 时反应正向进行，J &gt; K⊖ 时反应逆向进行。'
+        ),
+        mc(
+          'ch2-mc-11',
+          'Which of the following indicates that a reversible chemical reaction has reached equilibrium? ( )',
+          '下列哪项表明可逆化学反应已达到平衡？（ ）',
+          [
+            ['The concentrations of reactants and products are equal.', '反应物与产物的浓度相等。'],
+            ['The concentrations of reactants and products are equal and remain constant.', '反应物与产物浓度相等且保持不变。'],
+            ['The concentration of products is greater than that of the reactants.', '产物浓度大于反应物浓度。'],
+            ['The concentrations of reactants and products no longer change with time.', '反应物和产物的浓度不再随时间变化。']
+          ],
+          'D',
+          '达到平衡后各组分浓度不再随时间变化，但不要求反应物与产物浓度相等；“浓度相等”只是个别情况，不是平衡判据。'
+        ),
+        mc(
+          'ch2-mc-12',
+          'At a certain temperature, the reaction SO₂(g) + 1/2 O₂(g) ⇌ SO₃(g) reaches equilibrium. After the O₂ concentration is increased and equilibrium is re-established, which statement is correct? ( )',
+          '某温度下，反应 SO₂(g) + 1/2 O₂(g) ⇌ SO₃(g) 达到平衡。增大 O₂ 浓度后再次达到平衡，下列说法正确的是（ ）。',
+          [
+            ['The O₂ concentration decreases.', 'O₂ 浓度减小。'],
+            ['The equilibrium constant decreases.', '平衡常数减小。'],
+            ['The SO₂ concentration increases.', 'SO₂ 浓度增大。'],
+            ['The SO₃ concentration increases.', 'SO₃ 浓度增大。']
+          ],
+          'D',
+          '增大 O₂ 浓度使 Q &lt; K，平衡正向移动，SO₂ 减少、SO₃ 增大；温度不变，K 不变。O₂ 虽被消耗一部分，但新平衡时的 O₂ 浓度仍高于原平衡。'
+        )
+      ]
+    },
+    {
+      ...PARTS.fill,
+      questions: [
+        fill(
+          'ch2-fill-1',
+          'Catalysts increase reaction rate because ( {{1}} ).',
+          '催化剂能加快反应速率，是因为（ {{1}} ）。',
+          [
+            ['催化剂改变了反应途径，降低了反应的活化能', 'they change the reaction pathway and lower the activation energy']
+          ],
+          '催化剂参与反应、改变反应机理，提供活化能更低的途径，使活化分子百分数增大；反应前后催化剂的质量和化学性质不变。'
+        ),
+        fill(
+          'ch2-fill-2',
+          'The chemical equilibrium of a reversible reaction is a ( {{1}} ) equilibrium. At equilibrium, both the forward and reverse reactions proceed at ( {{2}} ) rates.',
+          '可逆反应的化学平衡是一种（ {{1}} ）平衡。达到平衡时，正、逆反应以（ {{2}} ）的速率进行。',
+          [
+            ['动态', 'dynamic'],
+            ['相等', 'equal']
+          ],
+          '平衡时 v正 = v逆 ≠ 0：宏观上各组分浓度保持不变，微观上正、逆反应仍在进行。'
+        ),
+        fill(
+          'ch2-fill-3',
+          'When J &gt; K⊖, the chemical equilibrium shifts in the ( {{1}} ) direction; when J = K⊖, the reaction reaches a state of ( {{2}} ); when J &lt; K⊖, the equilibrium shifts in the ( {{3}} ) direction.',
+          '当 J &gt; K⊖ 时，化学平衡向（ {{1}} ）方向移动；当 J = K⊖ 时，反应达到（ {{2}} ）状态；当 J &lt; K⊖ 时，平衡向（ {{3}} ）方向移动。',
+          [
+            ['逆反应（逆向）', 'reverse'],
+            ['平衡', 'equilibrium'],
+            ['正反应（正向）', 'forward']
+          ],
+          'J &gt; K⊖：产物相对过多，平衡逆向移动；J = K⊖：处于平衡；J &lt; K⊖：反应物相对过多，平衡正向移动。'
+        ),
+        fill(
+          'ch2-fill-4',
+          'Increasing the temperature increases the rate of endothermic reactions (ΔH &gt; 0) ( {{1}} ) and the rate of exothermic reactions (ΔH &lt; 0) ( {{2}} ).',
+          '升高温度，吸热反应（ΔH &gt; 0）的速率（ {{1}} ），放热反应（ΔH &lt; 0）的速率（ {{2}} ）。',
+          [
+            ['增大得更多（更显著）', 'increases more significantly'],
+            ['也增大，但增大得较少（较不显著）', 'also increases, but less significantly']
+          ],
+          '升温使正、逆反应速率都增大。吸热方向的活化能较大，故其速率增大得更显著，平衡向吸热方向移动；放热方向速率也增大，只是增幅较小。'
+        )
+      ]
+    },
+    {
+      ...PARTS.tf,
+      questions: [
+        tf(
+          'ch2-tf-1',
+          'A catalyst can increase the conversion rate of a reaction.',
+          '催化剂可以提高反应的转化率。',
+          false,
+          '催化剂只能加快速率、缩短达到平衡的时间，不改变平衡位置，因此不能提高平衡转化率。'
+        ),
+        tf(
+          'ch2-tf-2',
+          'The rate equation of any reaction can be written from its chemical equation.',
+          '任何反应的速率方程都可以根据其化学方程式写出。',
+          false,
+          '只有基元反应的速率方程可直接由化学计量式写出；非基元反应必须由实验测定，其速率方程不一定符合化学计量比。'
+        ),
+        tf(
+          'ch2-tf-3',
+          'For a given reaction, the chemical equilibrium constant usually changes with temperature.',
+          '对于给定反应，化学平衡常数通常随温度变化。',
+          true,
+          'K⊖ 是温度的函数（van’t Hoff 方程）；对给定反应，温度改变时 K⊖ 一般会改变。'
+        ),
+        tf(
+          'ch2-tf-4',
+          'For any chemical reaction mA + nB ⇌ cC + dD, the rate equation is v = k·cⁿ(A)·cⁿ(B).',
+          '对于任意化学反应 mA + nB ⇌ cC + dD，其速率方程均为 v = k·cⁿ(A)·cⁿ(B)。',
+          false,
+          '该式只对少数基元反应或恰好与计量数一致的反应成立。一般反应的速率方程和反应级数须由实验确定，不能直接照抄化学方程式。'
+        ),
+        tf(
+          'ch2-tf-5',
+          'A catalyst can change the chemical equilibrium constant.',
+          '催化剂可以改变化学平衡常数。',
+          false,
+          'K⊖ 只取决于温度（及反应本性），催化剂不改变 K⊖，只改变达到平衡的速率。'
+        ),
+        tf(
+          'ch2-tf-6',
+          'Raising the temperature increases both the reaction rate constant and the equilibrium constant.',
+          '升高温度既增大反应速率常数，也增大平衡常数。',
+          false,
+          '升温总是使速率常数 k 增大；但 K⊖ 可能增大（吸热反应）也可能减小（放热反应），不能一概说“都增大”。'
+        ),
+        tf(
+          'ch2-tf-7',
+          'A reaction with ΔG⊖ &lt; 0 can proceed spontaneously under all conditions.',
+          'ΔG⊖ &lt; 0 的反应在任何条件下都能自发进行。',
+          false,
+          'ΔG⊖ &lt; 0 只表示标准态下正向自发。非标准态下的判据是 ΔG = ΔG⊖ + RT ln Q &lt; 0，ΔG⊖ &lt; 0 并不保证任意条件下 ΔG 都为负；此外还需考虑动力学可行性。'
+        )
+      ]
+    },
+    {
+      ...PARTS.short,
+      questions: [
+        short(
+          'ch2-short-1',
+          'Use collision theory to explain the effects of concentration, temperature, and catalyst on reaction rate.',
+          '试用碰撞理论解释浓度、温度和催化剂对反应速率的影响。',
+          `<p><strong>有效碰撞：</strong>反应速率与单位时间内有效碰撞的频率成正比。只有能量不低于活化能 Ea、且取向合适的分子碰撞才能引发反应。</p>
+           <ul>
+             <li><strong>浓度：</strong>增大反应物浓度 → 单位体积内分子总数增多 → 单位时间内有效碰撞次数增多 → 反应速率增大。</li>
+             <li><strong>温度：</strong>升高温度 → 分子平均动能增大、能量分布右移 → 活化分子百分数增大 → 有效碰撞次数显著增多 → 反应速率增大（活化能本身不变）。</li>
+             <li><strong>催化剂：</strong>改变反应途径、降低活化能 → 活化分子百分数增大 → 有效碰撞次数增多 → 反应速率增大；催化剂不改变平衡位置。</li>
+           </ul>`
+        ),
+        short(
+          'ch2-short-2',
+          'Explain the effects of increasing pressure and adding a catalyst on the position of chemical equilibrium.',
+          '说明增大压强和加入催化剂对化学平衡位置的影响。',
+          `<ul>
+             <li><strong>增大压强：</strong>实质是缩小体积、增大气体分压（浓度）。平衡向气体分子数减小的方向移动；若反应前后气体分子数不变（Δn<sub>g</sub> = 0），平衡不移动。恒温恒容充入惰性气体，各组分分压不变，平衡不移动；恒温恒压充入惰性气体，体积增大、分压减小，平衡向气体分子数增多的方向移动。</li>
+             <li><strong>加入催化剂：</strong>同等程度地加快正、逆反应速率，不改变平衡位置，平衡不移动；催化剂只缩短达到平衡所需的时间。</li>
+           </ul>`
+        ),
+        short(
+          'ch2-short-3',
+          'Why does a change in concentration or pressure shift the chemical equilibrium, whereas the equilibrium constant remains unchanged?',
+          '为什么浓度或压强的改变会使化学平衡发生移动，而平衡常数却保持不变？',
+          `<ul>
+             <li><strong>K⊖ 只与温度有关：</strong>标准平衡常数由反应本性决定，且是温度的函数；温度不变时，K⊖ 不变。</li>
+             <li><strong>Q 发生了改变：</strong>改变浓度或压强会改变反应商 Q（各组分浓度或分压的幂之比），使 Q ≠ K⊖，于是平衡发生移动。</li>
+             <li><strong>移动使 Q 回到 K⊖：</strong>平衡移动会消耗掉一部分改变量，使 Q 重新等于 K⊖。因此平衡位置（各组分浓度）改变了，但 K⊖ 本身保持不变。</li>
+           </ul>`
+        ),
+        short(
+          'ch2-short-4',
+          'Explain reaction rate, rate equation, reaction order, and rate constant.',
+          '解释反应速率、速率方程、反应级数和速率常数。',
+          `<ul>
+             <li><strong>反应速率：</strong>单位时间内反应物或生成物浓度的变化量（取正值），常用单位为 mol·L⁻¹·s⁻¹；可用反应进度随时间的变化率统一表示。</li>
+             <li><strong>速率方程：</strong>表示反应速率与反应物浓度关系的方程，如 v = k·c<sup>α</sup>(A)·c<sup>β</sup>(B)。它由实验确定，一般不直接由化学计量式写出。</li>
+             <li><strong>反应级数：</strong>速率方程中各反应物浓度幂指数之和（α + β + …）；各分级数由实验测定，可以是整数、分数或零。总级数相同的反应，速率方程不一定相同。</li>
+             <li><strong>速率常数 k：</strong>速率方程中的比例系数，数值上等于各反应物浓度均为 1 mol·L⁻¹ 时的反应速率；它由反应本性、温度和催化剂决定，与浓度无关，单位随反应级数而变化。</li>
+           </ul>`
+        )
+      ]
+    },
+    {
+      ...PARTS.calc,
+      questions: [
+        calc(
+          'ch2-calc-1',
+          `<p>For the reversible reaction: NH₄HS(s) ⇌ NH₃(g) + H₂S(g). At 298 K, the equilibrium constant is Kp = 0.070.</p>
+           <p>1) Calculate the total pressure of the gaseous mixture at equilibrium.</p>
+           <p>2) Under the same conditions, if the initial partial pressure of NH₃ is 25.3 kPa, calculate the equilibrium partial pressure of H₂S.</p>`,
+          `<p>对于可逆反应 NH₄HS(s) ⇌ NH₃(g) + H₂S(g)，298 K 时平衡常数 Kp = 0.070。</p>
+           <p>1）计算平衡时混合气体的总压；</p>
+           <p>2）相同条件下，若 NH₃ 的初始分压为 25.3 kPa，计算平衡时 H₂S 的分压。</p>`,
+          `<p>设标准压力 p⊖ = 100 kPa。固体 NH₄HS 不写入平衡常数表达式，故：</p>
+           <span class="eq">Kp = [p(NH₃)/p⊖] · [p(H₂S)/p⊖] = 0.070</span>
+           <div class="steps">
+             <div class="step">
+               <span class="step-no">1</span>
+               <div class="step-body">
+                 <p><strong>平衡总压：</strong>纯 NH₄HS 分解达平衡时，由计量关系有 p(NH₃) = p(H₂S) = x。</p>
+                 <span class="eq">(x/100)² = 0.070</span>
+                 <span class="eq">x = 100 × √0.070 ≈ 26.46 kPa</span>
+                 <span class="eq">p总 = 2x ≈ 2 × 26.46 ≈ 52.9 kPa</span>
+               </div>
+             </div>
+             <div class="step">
+               <span class="step-no">2</span>
+               <div class="step-body">
+                 <p><strong>初态含 NH₃ 时的平衡：</strong>初始 p(NH₃) = 25.3 kPa、p(H₂S) = 0；设新平衡时 H₂S 分压为 y kPa，则 NH₃ 分压为 (25.3 + y) kPa。</p>
+                 <span class="eq">[(25.3 + y)/100] · (y/100) = 0.070</span>
+                 <span class="eq">y² + 25.3y − 700 = 0</span>
+                 <span class="eq">y = [−25.3 + √(25.3² + 4 × 700)] / 2</span>
+                 <span class="eq">y = (−25.3 + √3440.09) / 2 ≈ (−25.3 + 58.65) / 2 ≈ 16.7 kPa</span>
+               </div>
+             </div>
+           </div>
+           <div class="final-answer"><span class="fa-label">答案</span><span>（1）p总 ≈ 52.9 kPa；（2）p(H₂S) ≈ 16.7 kPa。</span></div>
+           <p class="note">计算取 p⊖ = 100 kPa。若教材取 p⊖ = 101.325 kPa，则结果约为 53.6 kPa 和 17.0 kPa，方法相同。</p>`
+        )
+      ]
+    }
+  ]
+});
+
+
+DATA.push({
+  id: 'ch4',
+  index: '04',
+  navTitle: '溶液与离子平衡',
+  navMeta: '第四章',
+  kicker: 'CHAPTER 04 · SOLUTION EQUILIBRIA',
+  title: '溶液与离子平衡',
+  en: 'Solutions & Ionic Equilibria',
+  desc: '缓冲溶液、解离平衡与沉淀溶解平衡：抓住“同离子效应”和“守恒关系”。',
+  parts: [
+    {
+      ...PARTS.mc,
+      questions: [
+        mc(
+          'ch4-mc-1',
+          'Which of the following mixed solutions can form a buffer solution? ( )',
+          '下列混合溶液能形成缓冲溶液的是（ ）。',
+          [
+            ['10 mL 0.1 mol·L⁻¹ HCl and 10 mL 0.1 mol·L⁻¹ NaCl', '10 mL 0.1 mol·L⁻¹ HCl 与 10 mL 0.1 mol·L⁻¹ NaCl'],
+            ['10 mL 0.1 mol·L⁻¹ HCl and 10 mL 0.1 mol·L⁻¹ NaAc', '10 mL 0.1 mol·L⁻¹ HCl 与 10 mL 0.1 mol·L⁻¹ NaAc（醋酸钠）'],
+            ['10 mL 0.2 mol·L⁻¹ HCl and 10 mL 0.1 mol·L⁻¹ NaAc', '10 mL 0.2 mol·L⁻¹ HCl 与 10 mL 0.1 mol·L⁻¹ NaAc（醋酸钠）'],
+            ['10 mL 0.2 mol·L⁻¹ HAc and 10 mL 0.1 mol·L⁻¹ NaOH', '10 mL 0.2 mol·L⁻¹ HAc（醋酸）与 10 mL 0.1 mol·L⁻¹ NaOH']
+          ],
+          'D',
+          'D 中 HAc 为 2 mmol，NaOH 为 1 mmol，反应后生成 1 mmol NaAc，剩余 1 mmol HAc，恰好组成 HAc–NaAc 缓冲对。A 中没有缓冲对；B 恰好完全中和，只生成 HAc 与 NaCl；C 中 HCl 过量，剩余强酸。'
+        ),
+        mc(
+          'ch4-mc-2',
+          'After an aqueous HAc solution is diluted, which statement about its degree of dissociation α and c(H⁺) concentration is correct? ( )',
+          '将 HAc 水溶液稀释后，关于其解离度 α 和 c(H⁺) 的说法正确的是（ ）。',
+          [
+            ['α increases, c(H⁺) concentration decreases.', 'α 增大，c(H⁺) 减小。'],
+            ['α increases, c(H⁺) concentration increases.', 'α 增大，c(H⁺) 增大。'],
+            ['α decreases, c(H⁺) concentration decreases.', 'α 减小，c(H⁺) 减小。'],
+            ['α decreases, c(H⁺) concentration increases.', 'α 减小，c(H⁺) 增大。']
+          ],
+          'A',
+          '稀释使弱酸解离平衡正向移动，解离度 α 增大；但溶液体积增大的倍数超过 H⁺ 物质的量增大的倍数，c(H⁺) 减小（近似 c(H⁺) ≈ √(Kₐ·c₀)）。'
+        ),
+        mc(
+          'ch4-mc-3',
+          'What is the pH value below which precipitation is generally called acid rain? ( )',
+          '通常把 pH 低于多少的降水称为酸雨？（ ）',
+          [
+            ['7.0', '7.0'],
+            ['6.0', '6.0'],
+            ['5.6', '5.6'],
+            ['4.0', '4.0']
+          ],
+          'C',
+          '正常雨水因溶有 CO₂，pH 约为 5.6（略显酸性）；通常把 pH &lt; 5.6 的降水称为酸雨。'
+        ),
+        mc(
+          'ch4-mc-4',
+          'If an aqueous solution of a weak-acid-weak-base salt is neutral, which of the following is true? ( )',
+          '某弱酸弱碱盐的水溶液呈中性，则下列关系正确的是（ ）。',
+          [
+            ['K<sub>a</sub> = K<sub>b</sub>.', 'K<sub>a</sub> = K<sub>b</sub>。'],
+            ['K<sub>a</sub> and K<sub>b</sub> are different.', 'K<sub>a</sub> 与 K<sub>b</sub> 不相等。'],
+            ['It does not ionize in water.', '它不在水中电离。'],
+            ['It is an optimal buffer.', '它是最好的缓冲溶液。']
+          ],
+          'A',
+          '弱酸弱碱盐（如 NH₄Ac）中，弱碱阳离子和弱酸阴离子都发生水解。溶液呈中性说明两者水解程度相等，即对应弱酸、弱碱的 K<sub>a</sub> = K<sub>b</sub>（阳离子酸与阴离子碱的解离常数相等）。'
+        ),
+        mc(
+          'ch4-mc-5',
+          'Which of the following solutions has the highest pH? ( )',
+          '下列溶液中 pH 最高的是（ ）。',
+          [
+            ['0.1 mol·L⁻¹ NaCl', '0.1 mol·L⁻¹ NaCl'],
+            ['0.1 mol·L⁻¹ HAc', '0.1 mol·L⁻¹ HAc（醋酸）'],
+            ['0.1 mol·L⁻¹ NH₃·H₂O', '0.1 mol·L⁻¹ NH₃·H₂O（氨水）'],
+            ['0.1 mol·L⁻¹ NH₄Cl', '0.1 mol·L⁻¹ NH₄Cl（氯化铵）']
+          ],
+          'C',
+          'NaCl 为强酸强碱盐，pH ≈ 7；HAc 为弱酸，pH ≈ 2.9；NH₄Cl 为强酸弱碱盐，水解呈酸性，pH ≈ 5.1；NH₃·H₂O 为弱碱，pH ≈ 11.1，故 pH 最高的是氨水。'
+        ),
+        mc(
+          'ch4-mc-6',
+          'Equal volumes of 0.1 mol·L⁻¹ NaOH and 0.1 mol·L⁻¹ HAc are mixed. The resulting solution is ( ).',
+          '等体积的 0.1 mol·L⁻¹ NaOH 与 0.1 mol·L⁻¹ HAc 混合，所得溶液呈（ ）。',
+          [
+            ['acidic', '酸性。'],
+            ['basic', '碱性。'],
+            ['neutral', '中性。'],
+            ['can’t be determined', '无法判断。']
+          ],
+          'B',
+          '等体积等浓度混合时，NaOH 与 HAc 恰好完全反应生成 NaAc。Ac⁻ 是弱酸的共轭碱，发生水解使溶液呈碱性。'
+        )
+      ]
+    },
+    {
+      ...PARTS.fill,
+      questions: [
+        fill(
+          'ch4-fill-1',
+          'In the HAc–NaAc buffer, the acid-resistant component is ( {{1}} ); the base-resistant component is ( {{2}} ).',
+          '在 HAc–NaAc 缓冲溶液中，抗酸成分是（ {{1}} ），抗碱成分是（ {{2}} ）。',
+          [
+            ['Ac⁻（NaAc，醋酸根）', 'Ac⁻ / NaAc'],
+            ['HAc（醋酸）', 'HAc']
+          ],
+          '外加少量 H⁺ 时，Ac⁻ 与之结合成 HAc，起到抗酸作用；外加少量 OH⁻ 时，HAc 与之反应生成 Ac⁻ 和 H₂O，起到抗碱作用。',
+          { repeat: 2 }
+        ),
+        fill(
+          'ch4-fill-2',
+          'The solubility of BaSO₄ in a Na₂SO₄ solution is ( {{1}} ) than that in pure water; this is due to the ( {{2}} ).',
+          'BaSO₄ 在 Na₂SO₄ 溶液中的溶解度比在纯水中（ {{1}} ），这是由于（ {{2}} ）。',
+          [
+            ['小（低）', 'smaller / lower'],
+            ['同离子效应', 'common-ion effect']
+          ],
+          'Na₂SO₄ 完全电离产生 SO₄²⁻，使 BaSO₄ 的沉淀溶解平衡 BaSO₄(s) ⇌ Ba²⁺(aq) + SO₄²⁻(aq) 逆向移动，BaSO₄ 的溶解度减小。'
+        ),
+        fill(
+          'ch4-fill-3',
+          'For the electrode reaction S₂O₃²⁻ + 6H⁺ + 4e⁻ ⇌ 2S + 3H₂O, if the pH of the solution is lowered, the electrode potential E of the couple will ( {{1}} ), and the oxidizing power of S₂O₃²⁻ will ( {{2}} ).',
+          '对于电极反应 S₂O₃²⁻ + 6H⁺ + 4e⁻ ⇌ 2S + 3H₂O，若降低溶液的 pH，该电对的电极电势 E 将（ {{1}} ），S₂O₃²⁻ 的氧化性将（ {{2}} ）。',
+          [
+            ['升高（增大）', 'increase'],
+            ['增强（增大）', 'increase']
+          ],
+          '由 Nernst 方程 E = E⊖ + (0.0592/4)·lg([S₂O₃²⁻][H⁺]⁶)，降低 pH 即增大 [H⁺]，E 升高。电对中氧化型物质为 S₂O₃²⁻，E 越高其氧化性越强。'
+        ),
+        fill(
+          'ch4-fill-4',
+          'At the same temperature, for equal-concentration solutions of (NH₄)₂S, Na₂S, and NaHSO₄, the order of pH from highest to lowest is ( {{1}} ) &gt; (NH₄)₂S &gt; ( {{2}} ).',
+          '相同温度下，对于相同浓度的 (NH₄)₂S、Na₂S 和 NaHSO₄ 溶液，pH 由高到低的顺序为（ {{1}} ）&gt; (NH₄)₂S &gt;（ {{2}} ）。',
+          [
+            ['Na₂S', 'Na₂S'],
+            ['NaHSO₄', 'NaHSO₄']
+          ],
+          'Na₂S 是强碱弱酸盐，S²⁻ 水解使溶液呈较强碱性；NaHSO₄ 完全电离出 H⁺，呈强酸性；(NH₄)₂S 中 S²⁻ 与 NH₄⁺ 都水解，S²⁻ 水解占优使溶液呈碱性，但 NH₄⁺ 水解产生 H⁺ 会抵消部分碱性，故碱性弱于 Na₂S。'
+        )
+      ]
+    },
+    {
+      ...PARTS.tf,
+      questions: [
+        tf(
+          'ch4-tf-1',
+          'Acid or base added to a buffer: pH remains unchanged.',
+          '向缓冲溶液中加入酸或碱，溶液的 pH 保持不变。',
+          false,
+          '缓冲溶液只能在一定程度上抵抗外加少量强酸、强碱，pH 只是几乎不变，并非绝对不变；加入过量酸碱会超出缓冲容量，pH 将明显改变。'
+        ),
+        tf(
+          'ch4-tf-2',
+          'After 1000-fold dilution of 1.0×10⁻⁵ mol·L⁻¹ HCl, the pH is 8.0.',
+          '将 1.0×10⁻⁵ mol·L⁻¹ HCl 稀释 1000 倍后，pH 为 8.0。',
+          false,
+          '稀释后 HCl 浓度为 1.0×10⁻⁸ mol·L⁻¹，必须考虑水的电离。酸溶液稀释不可能变成碱性，所得溶液 pH 约为 7.0（略小于 7）。'
+        ),
+        tf(
+          'ch4-tf-3',
+          'Dilution increases the degree of dissociation of a weak electrolyte, but the ion concentration generally decreases.',
+          '稀释能增大弱电解质的解离度，但离子浓度一般减小。',
+          true,
+          '稀释使弱电解质解离平衡正向移动，解离度增大；但溶液体积增大得更多，离子浓度一般减小（近似与浓度 c₀ 的平方根成正比）。'
+        ),
+        tf(
+          'ch4-tf-4',
+          'The more dilute the NH₃·H₂O solution, the greater its ionization degree and the higher the c(OH⁻).',
+          'NH₃·H₂O 溶液越稀，其电离度越大，c(OH⁻) 也越高。',
+          false,
+          '越稀电离度越大，但 c(OH⁻) 越小（近似 c(OH⁻) ≈ √(K<sub>b</sub>·c₀)）。前半句对，后半句错。'
+        ),
+        tf(
+          'ch4-tf-5',
+          'For inorganic polybasic acids, acid strength is usually compared using K<sub>a1</sub>⊖.',
+          '对于无机多元酸，通常用 K<sub>a1</sub>⊖ 来比较其酸性强弱。',
+          true,
+          '多元酸各级解离中，通常 K<sub>a1</sub>⊖ ≫ K<sub>a2</sub>⊖ ≫ K<sub>a3</sub>⊖，酸性主要由第一步解离决定，故常用 K<sub>a1</sub>⊖ 比较强弱。'
+        ),
+        tf(
+          'ch4-tf-6',
+          'Ammonia and HCl cannot form a buffer solution at any mixing ratio.',
+          '氨与 HCl 无论如何混合都不能形成缓冲溶液。',
+          false,
+          '当 NH₃ 与 HCl 的物质的量之比大于 1:1 时，部分 NH₃ 被中和生成 NH₄Cl，剩余的 NH₃ 与 NH₄Cl 可组成 NH₃–NH₄⁺ 缓冲体系；只有恰好按 1:1 混合时才不形成缓冲溶液。'
+        ),
+        tf(
+          'ch4-tf-7',
+          'The common-ion effect reduces the degree of dissociation of a weak electrolyte.',
+          '同离子效应会降低弱电解质的解离度。',
+          true,
+          '加入含有相同离子的强电解质，会使弱电解质的解离平衡逆向移动，解离度降低。'
+        )
+      ]
+    },
+    {
+      ...PARTS.short,
+      questions: [
+        short(
+          'ch4-short-1',
+          'When solid NaCl is added to a saturated AgCl solution (assuming the volume change is negligible), how does the solubility of AgCl change?',
+          '向饱和 AgCl 溶液中加入固体 NaCl（假设体积变化可忽略），AgCl 的溶解度如何变化？',
+          `<ul>
+             <li><strong>平衡：</strong>饱和 AgCl 溶液中存在 AgCl(s) ⇌ Ag⁺(aq) + Cl⁻(aq)。</li>
+             <li><strong>同离子效应：</strong>加入 NaCl 后，Cl⁻ 浓度显著增大，使 c(Ag⁺)·c(Cl⁻) &gt; Ksp，沉淀溶解平衡逆向移动，析出 AgCl 沉淀。</li>
+             <li><strong>结论：</strong>新平衡时 c(Ag⁺) 减小，AgCl 的溶解度减小（以每升溶液溶解的 AgCl 物质的量计）。</li>
+           </ul>`
+        ),
+        short(
+          'ch4-short-2',
+          'Why is the pH of a buffer nearly unchanged after dilution, and why can the buffer fail after adding a large amount of strong acid?',
+          '为什么缓冲溶液稀释后 pH 几乎不变，而加入大量强酸后缓冲能力会失效？',
+          `<ul>
+             <li><strong>稀释后几乎不变：</strong>缓冲溶液的 pH 主要由共轭碱与弱酸的浓度比值决定（pH = pKₐ + lg[c(共轭碱)/c(弱酸)]）。稀释时两者同比例减小，比值基本不变，故 pH 几乎不变；活度因子及水的电离会带来微小变化，所以只是“几乎”不变。</li>
+             <li><strong>加入大量强酸后失效：</strong>外加的 H⁺ 会大量消耗抗酸成分 Ac⁻：H⁺ + Ac⁻ ⇌ HAc。当加入酸的量接近或超过缓冲容量时，Ac⁻ 被大量耗尽，c(Ac⁻)/c(HAc) 比值急剧下降，pH 显著降低，缓冲体系失效。</li>
+           </ul>`
+        ),
+        short(
+          'ch4-short-3',
+          'What is a buffer solution? Using HAc–NaAc as an example, explain how it resists added acid and base.',
+          '什么是缓冲溶液？以 HAc–NaAc 为例，说明它如何抵抗外加酸和碱。',
+          `<p><strong>缓冲溶液：</strong>能在外加少量强酸、强碱或适度稀释时，保持溶液 pH 基本不变的溶液。它通常由弱酸及其共轭碱（或弱碱及其共轭酸）组成，且两者浓度均较大。</p>
+           <ul>
+             <li><strong>抵抗外加酸：</strong>加入少量 H⁺ 时，Ac⁻ + H⁺ ⇌ HAc，Ac⁻ 消耗 H⁺，平衡正向移动；c(Ac⁻) 略减、c(HAc) 略增，二者比值变化很小，pH 基本不变。</li>
+             <li><strong>抵抗外加碱：</strong>加入少量 OH⁻ 时，HAc + OH⁻ → Ac⁻ + H₂O，HAc 消耗 OH⁻；c(HAc) 略减、c(Ac⁻) 略增，二者比值变化很小，pH 基本不变。</li>
+             <li><strong>结论：</strong>缓冲对通过共轭酸碱的相互转化“分担”外加的少量酸碱，使 pH 变化很小；但缓冲容量有限。</li>
+           </ul>`
+        ),
+        short(
+          'ch4-short-4',
+          'When a small amount of NaAc is added to an HAc solution, how do c(H⁺), the pH, and the degree of dissociation of HAc change? Explain using equilibrium shift.',
+          '向 HAc 溶液中加入少量 NaAc 后，c(H⁺)、pH 和 HAc 的解离度如何变化？用平衡移动原理解释。',
+          `<ul>
+             <li><strong>平衡体系：</strong>HAc 溶液中存在解离平衡 HAc ⇌ H⁺ + Ac⁻。</li>
+             <li><strong>平衡移动：</strong>NaAc 完全电离，使 c(Ac⁻) 增大，产生同离子效应，解离平衡逆向移动（左移）。</li>
+             <li><strong>变化结果：</strong>c(H⁺) 减小，pH 增大；HAc 的解离度 α 减小。</li>
+             <li><strong>定量理解：</strong>c(H⁺) ≈ Kₐ·c(HAc)/c(Ac⁻)，c(Ac⁻) 增大使 c(H⁺) 减小。</li>
+           </ul>`
+        )
+      ]
+    },
+    {
+      ...PARTS.calc,
+      questions: [
+        calc(
+          'ch4-calc-1',
+          `<p>To a 0.10 mol·L⁻¹ HAc solution, solid NaAc is added until c(NaAc) = 0.10 mol·L⁻¹. Assuming no volume change and complete dissociation of NaAc, calculate the pH of the solution and the degree of dissociation of HAc.</p>
+           <p>Kₐ(HAc) = 1.75×10⁻⁵</p>`,
+          `<p>向 0.10 mol·L⁻¹ HAc 溶液中加入固体 NaAc，直到 c(NaAc) = 0.10 mol·L⁻¹。假设体积不变且 NaAc 完全解离，计算溶液的 pH 和 HAc 的解离度。</p>
+           <p>Kₐ(HAc) = 1.75×10⁻⁵</p>`,
+          `<p>加入 NaAc 后，体系为 HAc–NaAc 缓冲溶液。NaAc 完全解离，故 c(Ac⁻) ≈ 0.10 mol·L⁻¹，c(HAc) ≈ 0.10 mol·L⁻¹。</p>
+           <div class="steps">
+             <div class="step">
+               <span class="step-no">1</span>
+               <div class="step-body">
+                 <p><strong>求 c(H⁺) 与 pH：</strong>由 HAc ⇌ H⁺ + Ac⁻ 的平衡关系：</p>
+                 <span class="eq">Kₐ = c(H⁺)·c(Ac⁻) / c(HAc)</span>
+                 <span class="eq">c(H⁺) = Kₐ × c(HAc)/c(Ac⁻) = 1.75×10⁻⁵ × 0.10/0.10 = 1.75×10⁻⁵ mol·L⁻¹</span>
+                 <span class="eq">pH = −lg c(H⁺) = −lg(1.75×10⁻⁵) = 5 − lg 1.75 ≈ 4.757 ≈ 4.76</span>
+               </div>
+             </div>
+             <div class="step">
+               <span class="step-no">2</span>
+               <div class="step-body">
+                 <p><strong>求 HAc 的解离度 α：</strong>解离度等于已解离的 HAc 浓度除以初始浓度：</p>
+                 <span class="eq">α = c(H⁺) / c₀(HAc) × 100% = (1.75×10⁻⁵ / 0.10) × 100%</span>
+                 <span class="eq">α = 1.75×10⁻⁴ = 0.0175% ≈ 0.018%</span>
+               </div>
+             </div>
+           </div>
+           <div class="final-answer"><span class="fa-label">答案</span><span>pH ≈ 4.76；HAc 的解离度 α ≈ 0.0175%（约 0.018%）。</span></div>
+           <p class="note">由于 α 远小于 5%，缓冲近似（c(HAc) ≈ 0.10、c(Ac⁻) ≈ 0.10 mol·L⁻¹）是合理的；精确解离量仅为 1.75×10⁻⁵ mol·L⁻¹，对结果无实质影响。</p>`
+        )
+      ]
+    }
+  ]
+});
+
+
+DATA.push({
+  id: 'ch5',
+  index: '05',
+  navTitle: '氧化还原与电化学',
+  navMeta: '第五章',
+  kicker: 'CHAPTER 05 · REDOX & ELECTROCHEMISTRY',
+  title: '氧化还原反应与电化学',
+  en: 'Redox Reactions & Electrochemistry',
+  desc: '原电池、电极电势与 Nernst 方程：会判断方向，也会算非标准态。',
+  parts: [
+    {
+      ...PARTS.mc,
+      questions: [
+        mc(
+          'ch5-mc-1',
+          'Which of the following redox couples has a pH-independent electrode potential? ( )',
+          '下列电对中，电极电势与 pH 无关的是（ ）。',
+          [
+            ['H₂O₂/H₂O', 'H₂O₂/H₂O（过氧化氢/水）'],
+            ['MnO₂/Mn²⁺', 'MnO₂/Mn²⁺'],
+            ['O₂/H₂O₂', 'O₂/H₂O₂'],
+            ['MnO₄⁻/MnO₄²⁻', 'MnO₄⁻/MnO₄²⁻']
+          ],
+          'D',
+          'A、B、C 的还原半反应中都有 H⁺ 参与（如 H₂O₂ + 2H⁺ + 2e⁻ → 2H₂O、MnO₂ + 4H⁺ + 2e⁻ → Mn²⁺ + 2H₂O、O₂ + 2H⁺ + 2e⁻ → H₂O₂），电极电势随 pH 改变。D 的电极反应为 MnO₄⁻ + e⁻ ⇌ MnO₄²⁻，没有 H⁺ 参与，电势与 pH 无关。'
+        ),
+        mc(
+          'ch5-mc-2',
+          'Balance the half-reaction CuS + H₂O ⇌ SO₄²⁻ + H⁺ + Cu²⁺ + e⁻. Coefficients (L→R) = ? ( )',
+          '配平半反应 CuS + H₂O ⇌ SO₄²⁻ + H⁺ + Cu²⁺ + e⁻，各物质的系数（从左到右）为（ ）。',
+          [
+            ['1, 4, 1, 8, 1, 1', '1, 4, 1, 8, 1, 1'],
+            ['1, 2, 2, 3, 4, 2', '1, 2, 2, 3, 4, 2'],
+            ['1, 4, 1, 8, 1, 8', '1, 4, 1, 8, 1, 8'],
+            ['2, 8, 2, 16, 2, 8', '2, 8, 2, 16, 2, 8']
+          ],
+          'C',
+          'CuS 中 S 由 −2 价升至 +6 价，失去 8e⁻；Cu 保持 +2 价。配平后：CuS + 4H₂O ⇌ SO₄²⁻ + Cu²⁺ + 8H⁺ + 8e⁻。检查：O 为 4；H 为 8；电荷右边为 (−2) + (+2) + 8 − 8 = 0，均守恒，系数为 1, 4, 1, 8, 1, 8。'
+        ),
+        mc(
+          'ch5-mc-3',
+          'Given E⊖(Fe³⁺/Fe²⁺) &gt; E⊖(I₂/I⁻) &gt; E⊖(Sn⁴⁺/Sn²⁺). Which pair of species can coexist in solution? ( )',
+          '已知 E⊖(Fe³⁺/Fe²⁺) &gt; E⊖(I₂/I⁻) &gt; E⊖(Sn⁴⁺/Sn²⁺)。下列哪一组物质可以在溶液中大量共存？（ ）',
+          [
+            ['Fe³⁺ and Sn²⁺.', 'Fe³⁺ 和 Sn²⁺。'],
+            ['Fe²⁺ and I₂.', 'Fe²⁺ 和 I₂。'],
+            ['Fe³⁺ and I⁻.', 'Fe³⁺ 和 I⁻。'],
+            ['I₂ and Sn²⁺.', 'I₂ 和 Sn²⁺。']
+          ],
+          'B',
+          '氧化性顺序：Fe³⁺ &gt; I₂ &gt; Sn⁴⁺；还原性顺序相反：Sn²⁺ &gt; I⁻ &gt; Fe²⁺。A 中 Fe³⁺ 能氧化 Sn²⁺；C 中 Fe³⁺ 能氧化 I⁻；D 中 I₂ 能氧化 Sn²⁺；B 中 I₂ 不能氧化 Fe²⁺（E⊖(I₂/I⁻) &lt; E⊖(Fe³⁺/Fe²⁺)），故 Fe²⁺ 与 I₂ 可以共存。'
+        ),
+        mc(
+          'ch5-mc-4',
+          'Given E⊖(Cl₂/Cl⁻) = 1.36 V, E⊖(Br₂/Br⁻) = 1.07 V, and E⊖(I₂/I⁻) = 0.54 V, which of the following substances can oxidize I⁻ but not Br⁻ or Cl⁻ in a mixed solution containing Cl⁻, Br⁻, and I⁻ under standard conditions? ( )',
+          '已知 E⊖(Cl₂/Cl⁻) = 1.36 V，E⊖(Br₂/Br⁻) = 1.07 V，E⊖(I₂/I⁻) = 0.54 V。在含 Cl⁻、Br⁻、I⁻ 的混合溶液中，标准状态下下列哪种物质能氧化 I⁻，但不能氧化 Br⁻ 和 Cl⁻？（ ）',
+          [
+            ['KMnO₄ (E⊖(MnO₄⁻/Mn²⁺) = 1.51 V)', 'KMnO₄（E⊖(MnO₄⁻/Mn²⁺) = 1.51 V）'],
+            ['MnO₂ (E⊖(MnO₂/Mn²⁺) = 1.23 V)', 'MnO₂（E⊖(MnO₂/Mn²⁺) = 1.23 V）'],
+            ['Fe₂(SO₄)₃ (E⊖(Fe³⁺/Fe²⁺) = 0.77 V)', 'Fe₂(SO₄)₃（E⊖(Fe³⁺/Fe²⁺) = 0.77 V）'],
+            ['CuSO₄ (E⊖(Cu²⁺/Cu) = 0.34 V)', 'CuSO₄（E⊖(Cu²⁺/Cu) = 0.34 V）']
+          ],
+          'C',
+          '氧化剂要能氧化某离子，其电对的 E⊖ 必须大于该离子对应电对的 E⊖。要只氧化 I⁻ 而不氧化 Br⁻、Cl⁻，需满足 0.54 V &lt; E⊖ &lt; 1.07 V。Fe³⁺/Fe²⁺ 的 E⊖ = 0.77 V，符合；KMnO₄、MnO₂ 还会氧化 Br⁻，Cu²⁺ 连 I⁻ 也不能氧化。'
+        ),
+        mc(
+          'ch5-mc-5',
+          'In general, when the ion concentration is below 10⁻⁵ mol·L⁻¹, which of the following can be concluded? ( )',
+          '通常当离子浓度低于 10⁻⁵ mol·L⁻¹ 时，可以得出下列哪种结论？（ ）',
+          [
+            ['Precipitation is complete.', '沉淀完全。'],
+            ['Precipitation is incomplete.', '沉淀不完全。'],
+            ['The precipitate dissolves.', '沉淀溶解。'],
+            ['None of the above.', '以上都不对。']
+          ],
+          'A',
+          '定性分析中，被沉淀离子在溶液中的浓度 ≤ 10⁻⁵ mol·L⁻¹ 时，一般认为沉淀已经完全。'
+        ),
+        mc(
+          'ch5-mc-6',
+          'Which of the following sparingly soluble electrolytes has the lowest solubility? ( )',
+          '下列难溶电解质中，溶解度最小的是（ ）。',
+          [
+            ['AgCl　Ksp⊖ = 1.56×10⁻¹⁰', 'AgCl（氯化银）　Ksp⊖ = 1.56×10⁻¹⁰'],
+            ['CuS　Ksp⊖ = 1.56×10⁻⁴⁵', 'CuS（硫化铜）　Ksp⊖ = 1.56×10⁻⁴⁵'],
+            ['Ag₂S　Ksp⊖ = 1.6×10⁻⁴⁹', 'Ag₂S（硫化银）　Ksp⊖ = 1.6×10⁻⁴⁹'],
+            ['Ag₂CrO₄　Ksp⊖ = 1.10×10⁻¹²', 'Ag₂CrO₄（铬酸银）　Ksp⊖ = 1.10×10⁻¹²']
+          ],
+          'B',
+          '设溶解度为 s：AgCl、CuS 为 1:1 型，s = √Ksp，分别约为 1.25×10⁻⁵、3.95×10⁻²³ mol·L⁻¹；Ag₂S、Ag₂CrO₄ 为 2:1 型，Ksp = 4s³，s 分别约为 3.4×10⁻¹⁷、6.5×10⁻⁵ mol·L⁻¹。故 CuS 的溶解度最小。比较溶解度不能只看 Ksp 数值，还必须结合化学式类型。'
+        ),
+        mc(
+          'ch5-mc-7',
+          'For Zn + 2Ag⁺ ⇌ Zn²⁺ + 2Ag, to increase the Ecell: ( ).',
+          '对于反应 Zn + 2Ag⁺ ⇌ Zn²⁺ + 2Ag，要使 Ecell 增大，可采取的措施是（ ）。',
+          [
+            ['increase c(Zn²⁺)', '增大 c(Zn²⁺)'],
+            ['enlarge Zn electrode', '增大 Zn 电极面积'],
+            ['increase c(Ag⁺)', '增大 c(Ag⁺)'],
+            ['decrease c(Ag⁺)', '减小 c(Ag⁺)']
+          ],
+          'C',
+          'Ecell = E⊖cell − (0.0592/2)·lg([Zn²⁺]/[Ag⁺]²)。增大 c(Ag⁺) 使分母增大、lg 项减小，Ecell 增大；增大 c(Zn²⁺) 则相反；增大电极面积不影响电动势。'
+        ),
+        mc(
+          'ch5-mc-8',
+          'For the redox reaction Cu²⁺ + Zn ⇌ Zn²⁺ + Cu at chemical equilibrium: ( ).',
+          '对于氧化还原反应 Cu²⁺ + Zn ⇌ Zn²⁺ + Cu，达到化学平衡时（ ）。',
+          [
+            ['The concentrations of Cu²⁺ and Zn²⁺ are equal.', 'Cu²⁺ 与 Zn²⁺ 的浓度相等。'],
+            ['E⊖(Zn²⁺/Zn) = E⊖(Cu²⁺/Cu).', 'E⊖(Zn²⁺/Zn) = E⊖(Cu²⁺/Cu)。'],
+            ['The amount of Cu²⁺ consumed equals the amount of Zn²⁺ produced.', '消耗的 Cu²⁺ 的物质的量等于生成的 Zn²⁺ 的物质的量。'],
+            ['The equilibrium constant satisfies E⊖ = c(Zn²⁺)/c(Cu²⁺).', '平衡常数满足 E⊖ = c(Zn²⁺)/c(Cu²⁺)。']
+          ],
+          'C',
+          '由化学计量关系，每消耗 1 mol Cu²⁺ 同时生成 1 mol Zn²⁺，C 正确。平衡时 c(Zn²⁺)/c(Cu²⁺) = K，不要求两者浓度相等；平衡时两电极的实际电势相等（E正 = E负），而不是 E⊖ 相等；E⊖ 与 K 的关系为 E⊖cell = (0.0592/2)·lg K。'
+        ),
+        mc(
+          'ch5-mc-9',
+          'Which of the following is not an oxidation-reduction reaction? ( )',
+          '下列反应中不属于氧化还原反应的是（ ）。',
+          [
+            ['Na₂S₂O₈ + 2HCl ⇌ 2NaCl + S↓ + 2O₂↑ + H₂SO₄', 'Na₂S₂O₈ + 2HCl ⇌ 2NaCl + S↓ + 2O₂↑ + H₂SO₄'],
+            ['(NH₄)₂S₂O₈ + 3KI ⇌ (NH₄)₂SO₄ + K₂SO₄ + KI₃', '(NH₄)₂S₂O₈ + 3KI ⇌ (NH₄)₂SO₄ + K₂SO₄ + KI₃'],
+            ['ClO⁻ + NO₂⁻ ⇌ NO₃⁻ + Cl⁻', 'ClO⁻ + NO₂⁻ ⇌ NO₃⁻ + Cl⁻'],
+            ['2CCl₄ + K₂Cr₂O₇ ⇌ COCl₂ + 2CrO₂Cl₂ + KCl + CO₂', '2CCl₄ + K₂Cr₂O₇ ⇌ COCl₂ + 2CrO₂Cl₂ + KCl + CO₂']
+          ],
+          'D',
+          'D 中各元素化合价均未变化：C 均为 +4，Cr 均为 +6，Cl 均为 −1，O 为 −2，K 为 +1，属于非氧化还原反应。A 中 S、O 变价；B 中 S（+7 → +6）、I 变价；C 中 Cl（+1 → −1）、N（+3 → +5）变价，均为氧化还原反应。'
+        ),
+        mc(
+          'ch5-mc-10',
+          'Based on the forward reactions, which electrode couple exhibits the highest electrode potential? ( )<br>2FeCl₃ + SnCl₂ ⇌ 2FeCl₂ + SnCl₄<br>2KMnO₄ + 10FeSO₄ + 8H₂SO₄ ⇌ 2MnSO₄ + 5Fe₂(SO₄)₃ + K₂SO₄ + 8H₂O',
+          '根据下列正向进行的反应，哪个电极对的电极电势最高？（ ）<br>2FeCl₃ + SnCl₂ ⇌ 2FeCl₂ + SnCl₄<br>2KMnO₄ + 10FeSO₄ + 8H₂SO₄ ⇌ 2MnSO₄ + 5Fe₂(SO₄)₃ + K₂SO₄ + 8H₂O',
+          [
+            ['Fe³⁺/Fe²⁺', 'Fe³⁺/Fe²⁺'],
+            ['MnO₄²⁻/Mn²⁺', 'MnO₄²⁻/Mn²⁺'],
+            ['Sn⁴⁺/Sn²⁺', 'Sn⁴⁺/Sn²⁺'],
+            ['MnO₄⁻/Mn²⁺', 'MnO₄⁻/Mn²⁺']
+          ],
+          'D',
+          '反应①正向进行，说明 Fe³⁺ 能氧化 Sn²⁺，故 E⊖(Fe³⁺/Fe²⁺) &gt; E⊖(Sn⁴⁺/Sn²⁺)。反应②正向进行，说明 MnO₄⁻ 能氧化 Fe²⁺，故 E⊖(MnO₄⁻/Mn²⁺) &gt; E⊖(Fe³⁺/Fe²⁺)。三者中最高的是 MnO₄⁻/Mn²⁺；注意 B 写的是 MnO₄²⁻，物种不符。'
+        ),
+        mc(
+          'ch5-mc-11',
+          'Given the standard electrode potentials (E⊖) in acidic medium: <span class="latimer">Fe³⁺ <span class="arrow">+0.771 V</span> Fe²⁺ <span class="arrow">−0.447 V</span> Fe</span>. Which of the following statements is incorrect? ( )',
+          '已知酸性介质中的标准电极电势：<span class="latimer">Fe³⁺ <span class="arrow">+0.771 V</span> Fe²⁺ <span class="arrow">−0.447 V</span> Fe</span>。下列说法中不正确的是（ ）。',
+          [
+            ['E⊖(Fe³⁺/Fe) = −0.04 V', 'E⊖(Fe³⁺/Fe) = −0.04 V'],
+            ['In acidic solution, Fe²⁺ can undergo disproportionation.', '在酸性溶液中，Fe²⁺ 能发生歧化反应。'],
+            ['Fe reacts with dilute hydrochloric acid to produce Fe²⁺ and H₂.', 'Fe 与稀盐酸反应生成 Fe²⁺ 和 H₂。'],
+            ['Under standard conditions, the reaction 2Fe³⁺ + Fe ⇌ 3Fe²⁺ is spontaneous.', '标准条件下，反应 2Fe³⁺ + Fe ⇌ 3Fe²⁺ 自发进行。']
+          ],
+          'B',
+          'A：E⊖(Fe³⁺/Fe) = [1×0.771 + 2×(−0.447)]/3 = −0.041 ≈ −0.04 V，正确。B：Fe²⁺ 歧化为 Fe³⁺ 和 Fe 时，E⊖ = E⊖(Fe²⁺/Fe) − E⊖(Fe³⁺/Fe²⁺) = −0.447 − 0.771 = −1.218 V &lt; 0，不能自发，故 B 错误。C：Fe + 2H⁺ → Fe²⁺ + H₂，E⊖ = 0 − (−0.447) = +0.447 V &gt; 0，正确。D：2Fe³⁺ + Fe → 3Fe²⁺，E⊖ = 0.771 − (−0.447) = +1.218 V &gt; 0，正确。'
+        ),
+        mc(
+          'ch5-mc-12',
+          'Which of the following redox couples has the lowest standard electrode potential? ( )',
+          '下列电对中，标准电极电势最低的是（ ）。',
+          [
+            ['AgCl/Ag', 'AgCl/Ag'],
+            ['AgBr/Ag', 'AgBr/Ag'],
+            ['AgI/Ag', 'AgI/Ag'],
+            ['Ag⁺/Ag', 'Ag⁺/Ag']
+          ],
+          'C',
+          'AgX + e⁻ ⇌ Ag + X⁻，E⊖(AgX/Ag) = E⊖(Ag⁺/Ag) + 0.0592·lg Ksp(AgX)。Ksp 越小，E⊖ 越低。Ksp(AgI) &lt; Ksp(AgBr) &lt; Ksp(AgCl)，故 AgI/Ag 最低：Ag⁺/Ag 约 0.799 V，AgCl/Ag 约 0.22 V，AgBr/Ag 约 0.07 V，AgI/Ag 约 −0.15 V。'
+        )
+      ]
+    },
+    {
+      ...PARTS.fill,
+      questions: [
+        fill(
+          'ch5-fill-1',
+          'Through a ( {{1}} ) reaction, a galvanic cell directly converts ( {{2}} ) into electrical energy.',
+          '原电池通过（ {{1}} ）反应，将（ {{2}} ）直接转化为电能。',
+          [
+            ['自发氧化还原', 'spontaneous redox'],
+            ['化学能', 'chemical energy']
+          ],
+          '原电池把自发氧化还原反应的化学能直接转化为电能：两个半反应分别在两个电极上进行，电子经外电路传递，离子经盐桥（内电路）迁移。',
+          { repeat: 2 }
+        ),
+        fill(
+          'ch5-fill-2',
+          'In a galvanic cell, the redox couple with the higher E serves as the ( {{1}} ) electrode, where ( {{2}} ) occurs, whereas the redox couple with the lower E serves as the ( {{3}} ) electrode, where oxidation occurs.',
+          '在原电池中，E 较高的电对作（ {{1}} ）极，在此发生（ {{2}} ）反应；E 较低的电对作（ {{3}} ）极，在此发生氧化反应。',
+          [
+            ['正（阴极）', 'positive / cathode'],
+            ['还原', 'reduction'],
+            ['负（阳极）', 'negative / anode']
+          ],
+          '电势较高的电对中，氧化型物质得电子，作正极（阴极），发生还原反应；电势较低的电对中，还原型物质失电子，作负极（阳极），发生氧化反应。'
+        )
+      ]
+    },
+    {
+      ...PARTS.tf,
+      questions: [
+        tf(
+          'ch5-tf-1',
+          'Electrode potentials are not additive.',
+          '电极电势不能直接相加减。',
+          true,
+          '电极电势是强度性质，与电子数目无关；半反应组合时不能像 ΔG 那样直接相加减 E⊖，应通过 ΔG⊖ = −nFE⊖ 换算后再组合。'
+        ),
+        tf(
+          'ch5-tf-2',
+          'After a galvanic cell discharges for some time, its Ecell changes.',
+          '原电池放电一段时间后，其 Ecell 会发生变化。',
+          true,
+          '放电时负极金属溶解、正极离子析出或还原，反应物和产物浓度不断改变，反应商 Q 改变；由 Nernst 方程，Ecell 随之改变（通常逐渐减小）。',
+          { repeat: 2 }
+        ),
+        tf(
+          'ch5-tf-3',
+          'In redox systems, reaction occurs preferentially between the two couples with the largest difference in standard electrode potential.',
+          '在氧化还原体系中，反应优先发生在标准电极电势差值最大的两个电对之间。',
+          true,
+          '氧化剂电对的 E⊖ 越高，氧化性越强；还原剂电对的 E⊖ 越低，还原性越强。两者组成电池的 E⊖cell 最大，反应趋势最大，因此优先发生。'
+        ),
+        tf(
+          'ch5-tf-4',
+          'For a reversible reaction, the endothermic direction generally has a greater Ea than the exothermic direction.',
+          '对于可逆反应，吸热方向的活化能一般大于放热方向的活化能。',
+          true,
+          '同一可逆反应中 Ea(正) − Ea(逆) = ΔH。若正反应吸热（ΔH &gt; 0），则 Ea(正) &gt; Ea(逆)，即吸热方向的活化能更大。'
+        ),
+        tf(
+          'ch5-tf-5',
+          'A larger Ecell means a greater spontaneous tendency, not a faster reaction rate.',
+          'Ecell 越大，只表示自发趋势越大，并不表示反应速率越快。',
+          true,
+          'Ecell 与 ΔG（热力学自发趋势）相关，而反应速率由活化能、浓度、温度等动力学因素决定；热力学趋势大不代表速率快。'
+        ),
+        tf(
+          'ch5-tf-6',
+          'The oxidation number of an element in its elemental form is zero.',
+          '元素在单质中的氧化数为零。',
+          true,
+          '单质中同种元素原子间电子对不发生偏移，规定元素在单质中的氧化数为 0。'
+        ),
+        tf(
+          'ch5-tf-7',
+          'The standard hydrogen electrode is arbitrarily assigned an electrode potential of 0.000 V.',
+          '标准氢电极的电极电势被规定为 0.000 V。',
+          true,
+          '电极电势的绝对值无法单独测定。IUPAC 规定标准氢电极（H⁺/H₂，p(H₂) = 100 kPa，a(H⁺) = 1）的电极电势为 0.000 V，作为参比。'
+        )
+      ]
+    },
+    {
+      ...PARTS.short,
+      questions: [
+        short(
+          'ch5-short-1',
+          'What are the components of a galvanic cell? What is the role of a salt bridge?',
+          '原电池由哪些部分组成？盐桥的作用是什么？',
+          `<p><strong>原电池的组成：</strong>两个电极（两种不同金属或导电材料）、两个半电池（相应的电解质溶液，分别含氧化型/还原型电对）、盐桥（或离子交换膜）、外电路（导线和负载）。</p>
+           <p><strong>盐桥的作用：</strong></p>
+           <ul>
+             <li>连接内电路，使盐桥中的离子定向迁移，与外部电子流动共同构成闭合回路；</li>
+             <li>维持两个半电池溶液的电中性，防止电荷积累使氧化还原反应中断；</li>
+             <li>减小两个半电池之间的液接电势（常用饱和 KCl 琼脂凝胶盐桥）。</li>
+           </ul>`
+        ),
+        short(
+          'ch5-short-2',
+          'What are the principles of sacrificial anode protection and impressed-current cathodic protection? Give one example of each.',
+          '牺牲阳极保护法和外加电流阴极保护法的原理分别是什么？各举一例。',
+          `<ul>
+             <li><strong>牺牲阳极阴极保护法：</strong>把较活泼的金属（如 Zn、Mg、Al）与被保护金属连接，组成原电池。活泼金属作负极（阳极），优先失电子被腐蚀；被保护金属作正极（阴极）而得到保护。例：船体上安装锌块；地下钢质管道连接锌阳极。</li>
+             <li><strong>外加电流阴极保护法：</strong>将直流电源的负极接被保护金属，使其成为阴极；正极接辅助阳极（如石墨、高硅铸铁或涂层钛阳极），电流经电解质溶液形成回路，被保护金属不发生失电子反应。例：埋地油气管道的外加电流保护；钢制储罐、桥墩的阴极保护。</li>
+           </ul>`
+        ),
+        short(
+          'ch5-short-3',
+          'How can standard electrode potentials be used to predict the spontaneous direction of a redox reaction? What factors must be considered under nonstandard conditions?',
+          '如何利用标准电极电势判断氧化还原反应的自发方向？在非标准条件下需要考虑哪些因素？',
+          `<ul>
+             <li><strong>标准态判断：</strong>把反应拆成氧化半反应和还原半反应，找出氧化剂电对（正极）和还原剂电对（负极），计算 E⊖cell = E⊖(氧化剂电对) − E⊖(还原剂电对)。E⊖cell &gt; 0（等价于 ΔG⊖ = −nFE⊖cell &lt; 0）时正向自发；E⊖cell &lt; 0 时逆向自发；E⊖cell = 0 时标准态下处于平衡。</li>
+             <li><strong>非标准态：</strong>用 Nernst 方程 E = E⊖ − (0.0592/n)·lg([还原型]/[氧化型]) 计算各电对的实际电势（有 H⁺ 或 OH⁻ 参与时须代入其浓度），再由 Ecell = E正 − E负 判断；或直接用 ΔG = ΔG⊖ + RT ln Q 判断。</li>
+             <li><strong>需考虑的因素：</strong>浓度或分压、pH、温度，以及配位、沉淀、酸度等会改变有关离子浓度或活度的因素；此外，Ecell &gt; 0 只说明热力学趋势，实际反应能否发生还需考虑动力学可行性。</li>
+           </ul>`
+        ),
+        short(
+          'ch5-short-4',
+          'What is the difference between chemical corrosion and electrochemical corrosion?',
+          '化学腐蚀与电化学腐蚀有什么区别？',
+          `<ul>
+             <li><strong>化学腐蚀：</strong>金属与干燥气体或非电解质直接发生氧化还原反应，不形成原电池，没有电流产生；腐蚀产物常覆盖在金属表面。例如钢铁在高温下的氧化。</li>
+             <li><strong>电化学腐蚀：</strong>金属与电解质溶液接触，形成许多微电池（或宏电池），有电子的定向移动和离子的迁移，伴随电流产生；负极（阳极）金属失电子，正极（阴极）发生还原反应。例如潮湿空气中钢铁的吸氧腐蚀。</li>
+             <li><strong>比较：</strong>电化学腐蚀比化学腐蚀更普遍，破坏性通常也更大。</li>
+           </ul>`
+        ),
+        short(
+          'ch5-short-5',
+          'Give an example to illustrate the effect of acidity on the oxidizing power of KMnO₄, and briefly explain the role of acidity changes in a galvanic cell.',
+          '举例说明酸度对 KMnO₄ 氧化性的影响，并简要说明酸度变化在原电池中的作用。',
+          `<ul>
+             <li><strong>酸度对 KMnO₄ 氧化性的影响：</strong>MnO₄⁻ 的还原产物和电极电势随酸度改变。酸性介质中 MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O，E⊖ = 1.51 V，氧化性强，能氧化 Fe²⁺、草酸根等；中性或碱性介质中 [H⁺] 很低，电势显著下降，还原产物常为 MnO₂（棕褐色），氧化性明显减弱。</li>
+             <li><strong>实例：</strong>酸性 KMnO₄ 溶液能迅速将 Fe²⁺ 氧化为 Fe³⁺；若在中性或弱碱性条件下，氧化能力明显降低，现象和计量关系也会改变。</li>
+             <li><strong>在原电池中的作用：</strong>若半反应中有 H⁺ 或 OH⁻ 参与，改变酸度会改变该电对的电极电势（Nernst 方程），从而改变电池电动势 Ecell，甚至影响反应方向；例如 MnO₄⁻/Mn²⁺ 的电势随 [H⁺] 增大而升高。</li>
+           </ul>`
+        )
+      ]
+    },
+    {
+      ...PARTS.calc,
+      questions: [
+        calc(
+          'ch5-calc-1',
+          `<p>For the redox reaction: MnO₂ + 4HCl → MnCl₂ + Cl₂ + 2H₂O, given E⊖(MnO₂/Mn²⁺) = 1.23 V, E⊖(Cl₂/Cl⁻) = 1.3583 V, answer the following questions:</p>
+           <p>(1) At 298.15 K under standard conditions, can this reaction proceed spontaneously?</p>
+           <p>(2) If 12 mol·L⁻¹ HCl is used while all other conditions remain standard, can this reaction proceed spontaneously?</p>`,
+          `<p>对于氧化还原反应 MnO₂ + 4HCl → MnCl₂ + Cl₂ + 2H₂O，已知 E⊖(MnO₂/Mn²⁺) = 1.23 V，E⊖(Cl₂/Cl⁻) = 1.3583 V。回答下列问题：</p>
+           <p>（1）298.15 K、标准条件下，该反应能否自发进行？</p>
+           <p>（2）若使用 12 mol·L⁻¹ HCl，其他条件均保持标准态，该反应能否自发进行？</p>`,
+          `<p>反应中 MnO₂ 得电子被还原为 Mn²⁺（正极），Cl⁻ 失电子被氧化为 Cl₂（负极），转移电子数 n = 2。</p>
+           <div class="steps">
+             <div class="step">
+               <span class="step-no">1</span>
+               <div class="step-body">
+                 <p><strong>标准态（298.15 K）：</strong></p>
+                 <span class="eq">E⊖cell = E⊖(MnO₂/Mn²⁺) − E⊖(Cl₂/Cl⁻) = 1.23 − 1.3583 = −0.1283 V</span>
+                 <span class="eq">ΔG⊖ = −nFE⊖cell = −2 × 96485 × (−0.1283) ≈ +24.8 kJ·mol⁻¹ &gt; 0</span>
+                 <p>E⊖cell &lt; 0，故标准态下该反应<strong>不能</strong>自发进行。</p>
+               </div>
+             </div>
+             <div class="step">
+               <span class="step-no">2</span>
+               <div class="step-body">
+                 <p><strong>12 mol·L⁻¹ HCl，其余为标准态：</strong>近似取 c(H⁺) = c(Cl⁻) = 12 mol·L⁻¹（HCl 完全电离，用浓度代替活度），分别用 Nernst 方程计算两电对的电势。</p>
+                 <span class="eq">MnO₂ + 4H⁺ + 2e⁻ ⇌ Mn²⁺ + 2H₂O</span>
+                 <span class="eq">E(正) = 1.23 − (0.05916/2)·lg[1/(12⁴)] = 1.23 + 0.02958 × 4.3167 ≈ 1.3577 V</span>
+                 <span class="eq">Cl₂ + 2e⁻ ⇌ 2Cl⁻</span>
+                 <span class="eq">E(负) = 1.3583 − (0.05916/2)·lg(12²) = 1.3583 − 0.02958 × 2.1584 ≈ 1.2945 V</span>
+                 <span class="eq">Ecell = E(正) − E(负) ≈ 1.3577 − 1.2945 = +0.0632 V &gt; 0</span>
+                 <span class="eq">ΔG = −nFEcell = −2 × 96485 × 0.0632 ≈ −12.2 kJ·mol⁻¹ &lt; 0</span>
+                 <p>Ecell &gt; 0（ΔG &lt; 0），故使用 12 mol·L⁻¹ HCl 时该反应<strong>能</strong>自发进行。</p>
+               </div>
+             </div>
+           </div>
+           <div class="final-answer"><span class="fa-label">答案</span><span>（1）不能自发进行；（2）能自发进行。</span></div>
+           <p class="note">合并验证：反应商 Q = 1/(12⁶) ≈ 3.35×10⁻⁷，Ecell = E⊖cell − (0.05916/2)·lg Q = −0.1283 + 0.1915 ≈ +0.0632 V，与分步计算一致。增大 H⁺、Cl⁻ 浓度使 MnO₂ 电对电势升高、Cl₂/Cl⁻ 电对电势降低，因而 Ecell 由负变正。</p>`
+        )
+      ]
+    }
+  ]
+});
+
+
+</script>
+<script data-page-node-id="zMC2ByncDQtS88Zavmp6qV" data-pnid-children="5Scj4xJYF9nh4qcb21csO0">
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'chem-review-v1';
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const SLOT_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
+  const TYPE_LABEL = { mc: '选择', tf: '判断', fill: '填空', short: '简答', calc: '计算' };
+
+  const chapters = [];
+  const questionMap = new Map();
+  const displayMap = new Map();
+  let answers = {};
+  let shuffles = {};
+  let transOpen = {};
+  let selfAnswerOpen = {};
+  let currentIdx = 0;
+  let currentQs = [];
+  let allCnOn = false;
+  let restoring = false;
+  let storageOK = true;
+  let toastTimer = null;
+  let flashTimer = null;
+
+  const quizEl = document.getElementById('quiz');
+  const tabsEl = document.getElementById('tabs');
+  const elChapter = document.getElementById('s-chapter');
+  const elDone = document.getElementById('s-done');
+  const elTotal = document.getElementById('s-total');
+  const elOk = document.getElementById('s-ok');
+  const elBad = document.getElementById('s-bad');
+  const elRate = document.getElementById('s-rate');
+  const saveHint = document.getElementById('saveHint');
+  const cnAllBtn = document.getElementById('cnAllBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const resetMini = document.getElementById('resetMini');
+  const commentBtn = document.getElementById('commentBtn');
+  const resultMask = document.getElementById('resultMask');
+
+  /* ---------- Data preparation ---------- */
+
+  function prepareData() {
+    let globalNo = 0;
+    DATA.forEach((chapter, chapterIndex) => {
+      const flat = [];
+      chapter.parts.forEach(part => {
+        part.questions.forEach(q => {
+          globalNo += 1;
+          const item = {
+            ...q,
+            no: globalNo,
+            chapterId: chapter.id,
+            partType: part.type,
+            kind: q.type
+          };
+          if (q.type === 'mc') {
+            item.opts = q.options.map(o => ({ k: o.k, t: o.t, tr: o.tr }));
+            item.answer = q.answer;
+          } else if (q.type === 'tf') {
+            item.opts = [
+              { k: 'A', t: 'True (√)', tr: '正确（√）' },
+              { k: 'B', t: 'False (×)', tr: '错误（×）' }
+            ];
+            item.answer = q.answer ? 'A' : 'B';
+          } else {
+            item.opts = [];
+            item.answer = null;
+          }
+          item.origAnswer = item.answer;
+          flat.push(item);
+          questionMap.set(item.id, item);
+        });
+      });
+      chapters.push({
+        ...chapter,
+        index: chapter.index || String(chapterIndex + 1).padStart(2, '0'),
+        short: chapter.navMeta,
+        displayTitle: chapter.navTitle,
+        questions: flat,
+        objectiveIds: flat.filter(q => q.answer).map(q => q.id),
+        selfCheckIds: flat.filter(q => !q.answer).map(q => q.id)
+      });
+    });
+
+  }
+
+  const EXAM_START = new Date(2027, 0, 7, 14, 0, 0).getTime();
+
+  function updateCountdown() {
+    const subtitle = document.getElementById('subtitle');
+    if (!subtitle) return;
+    const diff = EXAM_START - Date.now();
+    if (diff <= 0) {
+      subtitle.textContent = '已开考';
+      return;
+    }
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const left = days > 0 ? `${days} 天 ${hours} 小时`
+      : (hours > 0 ? `${hours} 小时` : '不足 1 小时');
+    subtitle.textContent = `距开考还有 ${left}`;
+  }
+
+  function shuffleArray(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function generateShuffle(ch) {
+    shuffles[ch.id] = {
+      qOrder: shuffleArray(ch.objectiveIds).concat(shuffleArray(ch.selfCheckIds)),
+      optOrder: Object.fromEntries(ch.questions
+        .filter(q => q.opts.length > 1)
+        .map(q => [q.id, shuffleArray(q.opts.map(o => o.k))]))
+    };
+  }
+
+  function remapExplanationLetters(text, map) {
+    return String(text).replace(/(^|[^A-Za-z0-9])([A-D])(?=$|[^A-Za-z0-9])/g, (match, before, letter) => {
+      return before + (map[letter] || letter);
+    });
+  }
+
+  function buildDisplayQuestions(ch) {
+    const sh = shuffles[ch.id];
+    const baseMap = new Map(ch.questions.map(q => [q.id, q]));
+    const order = (sh && Array.isArray(sh.qOrder) && sh.qOrder.length === ch.questions.length)
+      ? sh.qOrder
+      : ch.questions.map(q => q.id);
+
+    return order.map(id => {
+      const base = baseMap.get(id);
+      if (!base) return null;
+      const item = { ...base, opts: base.opts.map(o => ({ ...o })) };
+      if (item.opts.length > 1) {
+        const wanted = sh && sh.optOrder && Array.isArray(sh.optOrder[id]) ? sh.optOrder[id] : [];
+        const keyMap = new Map(item.opts.map(o => [o.k, o]));
+        const ordered = [];
+        wanted.forEach(key => {
+          const opt = keyMap.get(key);
+          if (opt && !ordered.includes(opt)) ordered.push(opt);
+        });
+        item.opts.forEach(opt => { if (!ordered.includes(opt)) ordered.push(opt); });
+        const letterMap = {};
+        ordered.forEach((opt, index) => {
+          letterMap[opt.k] = LETTERS[index];
+          opt.k = LETTERS[index];
+        });
+        item.opts = ordered;
+        item.answer = letterMap[base.origAnswer] || base.origAnswer;
+        if (base.explain) item.explain = remapExplanationLetters(base.explain, letterMap);
+      }
+      return item;
+    }).filter(Boolean);
+  }
+
+  function chapter() { return chapters[currentIdx]; }
+  function isDone(ch) { return ch.objectiveIds.length > 0 && ch.objectiveIds.every(id => answers[id] !== undefined); }
+  function doneCount(ch) { return ch.objectiveIds.filter(id => answers[id] !== undefined).length; }
+  function renderSlots(html) {
+    return String(html).replace(/\{\{(\d+)\}\}/g, (match, number) => {
+      return `<span class="slot" aria-label="第 ${number} 空">${SLOT_NUMS[Number(number) - 1] || number}</span>`;
+    });
+  }
+
+  /* ---------- Storage ---------- */
+
+  function initStorage() {
+    try {
+      localStorage.setItem('__t', '1');
+      localStorage.removeItem('__t');
+    } catch (error) {
+      storageOK = false;
+    }
+  }
+
+  function loadState() {
+    if (!storageOK) return {};
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.v === 1 && parsed.answers && typeof parsed.answers === 'object') {
+        return {
+          ts: parsed.ts,
+          answers: parsed.answers,
+          shuffles: parsed.shuffles && typeof parsed.shuffles === 'object' ? parsed.shuffles : {}
+        };
+      }
+    } catch (error) {
+      /* Ignore malformed storage. */
+    }
+    return {};
+  }
+
+  function saveState() {
+    if (restoring || !storageOK) return;
+    const ts = Date.now();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, ts, answers, shuffles }));
+      showSaved(ts, false);
+    } catch (error) {
+      storageOK = false;
+      saveHint.textContent = '当前浏览器不支持自动保存';
+    }
+  }
+
+  function showSaved(ts, restored) {
+    if (!storageOK) return;
+    const t = new Date(ts);
+    const hh = String(t.getHours()).padStart(2, '0');
+    const mm = String(t.getMinutes()).padStart(2, '0');
+    saveHint.textContent = restored ? (`已恢复上次进度 · 保存于 ${hh}:${mm}`) : (`已自动保存 ${hh}:${mm}`);
+    saveHint.classList.add('flash');
+    window.clearTimeout(flashTimer);
+    flashTimer = window.setTimeout(() => saveHint.classList.remove('flash'), 1200);
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  /* ---------- Tabs & stats ---------- */
+
+  function renderTabs() {
+    tabsEl.innerHTML = '';
+    chapters.forEach((ch, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tab' + (index === currentIdx ? ' active' : '');
+      button.textContent = ch.short;
+      const span = document.createElement('span');
+      span.className = 'done-num';
+      span.textContent = `${doneCount(ch)}/${ch.objectiveIds.length}`;
+      button.appendChild(span);
+      button.addEventListener('click', () => switchChapter(index));
+      tabsEl.appendChild(button);
+    });
+  }
+
+  function refreshTabDone() {
+    [...tabsEl.children].forEach((tab, index) => {
+      const span = tab.querySelector('.done-num');
+      if (span) span.textContent = `${doneCount(chapters[index])}/${chapters[index].objectiveIds.length}`;
+    });
+  }
+
+  function updateStats() {
+    const ch = chapter();
+    const total = ch.objectiveIds.length;
+    const done = doneCount(ch);
+    const ok = ch.objectiveIds.filter(id => answers[id] !== undefined && isCorrect(displayMap.get(id), answers[id])).length;
+    const bad = done - ok;
+
+    elChapter.textContent = `${ch.short} ${ch.displayTitle}`;
+    elDone.textContent = done;
+    elTotal.textContent = total;
+    elOk.textContent = ok;
+    elBad.textContent = bad;
+    elRate.textContent = done ? `${Math.round((ok / done) * 100)}%` : '—';
+    commentBtn.classList.toggle('show', isDone(ch));
+    refreshTabDone();
+  }
+
+  function isCorrect(q, value) {
+    return value === q.answer;
+  }
+
+  /* ---------- Answer rendering ---------- */
+
+  function renderAnswerHtml(q) {
+    const title = `<div class="answer-title">参考答案${q.type === 'fill' ? ` · ${q.blanks.length} 空` : ''}</div>`;
+    if (q.type === 'fill') {
+      const list = q.blanks.map((blank, index) => `
+        <li>
+          <span class="blank-no" aria-hidden="true">${SLOT_NUMS[index] || index + 1}</span>
+          <span class="blank-answer-text"><strong>${blank.zh}</strong><small>${blank.en}</small></span>
+        </li>`).join('');
+      return `${title}<ul class="blank-list">${list}</ul><p class="answer-explain"><b>解析</b>${q.explain}</p>`;
+    }
+    return `${title}${q.answerHtml}`;
+  }
+
+  /* ---------- Build cards ---------- */
+
+  function buildUI() {
+    quizEl.innerHTML = '';
+    currentQs = buildDisplayQuestions(chapter());
+    displayMap.clear();
+    currentQs.forEach(q => displayMap.set(q.id, q));
+
+    currentQs.forEach((q, qi) => {
+      const card = document.createElement('section');
+      card.className = 'card';
+      card.dataset.qid = q.id;
+      card.style.setProperty('--i', String(Math.min(qi, 15)));
+      if (transOpen[q.id]) card.classList.add('show-cn');
+      if (q.answer && answers[q.id] !== undefined) {
+        card.classList.add(answers[q.id] === q.answer ? 'ok' : 'bad');
+      }
+
+      const head = document.createElement('div');
+      head.className = 'q-head' + (q.answer ? '' : ' has-ans');
+
+      const num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = qi + 1;
+
+      const qtext = document.createElement('div');
+      qtext.className = 'q-text';
+      qtext.innerHTML = renderSlots(q.stem);
+
+      const tools = document.createElement('div');
+      tools.className = 'q-tools';
+      const tagClass = q.type === 'tf' ? 'tag k-tf' : (q.answer ? 'tag' : 'tag k-other');
+      tools.insertAdjacentHTML('beforeend', `<span class="${tagClass}">${TYPE_LABEL[q.type]}</span>`);
+      const cnBtn = document.createElement('button');
+      cnBtn.type = 'button';
+      cnBtn.className = 'cn-toggle' + (transOpen[q.id] ? ' on' : '');
+      cnBtn.dataset.act = 'cn';
+      cnBtn.dataset.qid = q.id;
+      cnBtn.textContent = transOpen[q.id] ? '收起' : '译文';
+      cnBtn.setAttribute('aria-label', transOpen[q.id] ? '收起本题中文译文' : '显示本题中文译文');
+      tools.appendChild(cnBtn);
+
+      if (!q.answer) {
+        const ansBtn = document.createElement('button');
+        ansBtn.type = 'button';
+        ansBtn.className = 'ans-toggle' + (selfAnswerOpen[q.id] ? ' on' : '');
+        ansBtn.dataset.act = 'ans';
+        ansBtn.dataset.qid = q.id;
+        ansBtn.textContent = selfAnswerOpen[q.id] ? '收起答案' : '答案';
+        ansBtn.setAttribute('aria-label', selfAnswerOpen[q.id] ? '收起参考答案' : '显示参考答案');
+        tools.appendChild(ansBtn);
+      }
+
+      head.append(num, qtext, tools);
+      card.appendChild(head);
+
+      const cnWrap = document.createElement('div');
+      cnWrap.className = 'pw pw-cn' + (transOpen[q.id] ? '' : ' hidden');
+      cnWrap.dataset.panel = 'cn';
+      cnWrap.innerHTML = `<div class="q-cn panel">${renderSlots(q.tr)}</div>`;
+      card.appendChild(cnWrap);
+
+      if (q.opts.length) {
+        const optsBox = document.createElement('div');
+        optsBox.className = 'opts';
+        q.opts.forEach(option => {
+          const label = document.createElement('label');
+          label.className = 'opt';
+          label.dataset.letter = option.k;
+          label.dataset.qid = q.id;
+          const hasCn = option.tr && option.tr !== option.t;
+          label.innerHTML =
+            `<input type="radio" name="q-${q.id}" value="${option.k}">` +
+            `<span class="badge">${option.k}</span>` +
+            `<span class="opt-main"><span class="opt-en">${option.t}</span>` +
+            (hasCn ? `<span class="pw pw-opt${transOpen[q.id] ? '' : ' hidden'}" data-panel="opt-cn"><span class="opt-cn panel">${option.tr}</span></span>` : '') +
+            `</span>`;
+          const input = label.querySelector('input');
+          input.addEventListener('change', () => pick(q.id, option.k, card, input));
+          optsBox.appendChild(label);
+        });
+        card.appendChild(optsBox);
+
+        const feedbackWrap = document.createElement('div');
+        feedbackWrap.className = 'pw pw-feedback hidden';
+        feedbackWrap.dataset.panel = 'feedback';
+        feedbackWrap.innerHTML = '<div class="feedback panel"></div>';
+        card.appendChild(feedbackWrap);
+      } else {
+        const answerWrap = document.createElement('div');
+        answerWrap.className = 'pw pw-answer' + (selfAnswerOpen[q.id] ? '' : ' hidden');
+        answerWrap.dataset.panel = 'answer';
+        answerWrap.innerHTML = `<div class="answer-box panel">${renderAnswerHtml(q)}</div>`;
+        card.appendChild(answerWrap);
+      }
+
+      quizEl.appendChild(card);
+    });
+  }
+
+  function restore() {
+    restoring = true;
+    currentQs.forEach((q, qi) => {
+      const mine = answers[q.id];
+      if (!q.answer || mine === undefined) return;
+      const card = quizEl.children[qi];
+      const label = card && card.querySelector(`.opt[data-letter="${mine}"]`);
+      if (!label) return;
+      label.querySelector('input').checked = true;
+      judge(q.id, card);
+    });
+    restoring = false;
+  }
+
+  /* ---------- Answering ---------- */
+
+  function pick(qid, letter, card, input) {
+    if (answers[qid] !== undefined || !input.checked) return;
+    answers[qid] = letter;
+    judge(qid, card);
+  }
+
+  function judge(qid, card) {
+    const q = displayMap.get(qid);
+    const mine = answers[qid];
+    if (!q || mine === undefined) return;
+    const ok = mine === q.answer;
+
+    card.classList.add(ok ? 'ok' : 'bad');
+    card.querySelectorAll('.opt').forEach(label => {
+      const letter = label.dataset.letter;
+      label.classList.remove('sel');
+      label.classList.add('done');
+      label.querySelector('input').disabled = true;
+      if (letter === q.answer) label.classList.add('correct');
+      else if (letter === mine) label.classList.add('wrong');
+    });
+
+    const answerOpt = q.opts.find(o => o.k === q.answer);
+    const ansText = q.kind === 'tf'
+      ? `${q.answer}（${answerOpt.tr || answerOpt.t}）`
+      : q.answer;
+    const feedback = card.querySelector('.feedback');
+    if (feedback) {
+      feedback.innerHTML =
+        `<div>${ok ? '回答正确' : '回答错误'}　正确答案：<span class="ans">${ansText}</span>${ok ? '' : `　你的选择：${mine}`}</div>` +
+        `<div class="hint">${q.explain}</div>`;
+      const wrap = feedback.closest('.pw');
+      if (wrap) wrap.classList.remove('hidden');
+    }
+
+    updateStats();
+    saveState();
+    if (!restoring && isDone(chapter())) showResult();
+  }
+
+  /* ---------- Translations ---------- */
+
+  function setCnPanels(card, on, delay) {
+    card.classList.toggle('show-cn', on);
+    card.querySelectorAll('[data-panel="cn"], [data-panel="opt-cn"]').forEach(wrap => {
+      wrap.style.transitionDelay = `${delay || 0}ms`;
+      wrap.classList.toggle('hidden', !on);
+    });
+  }
+
+  function setCnToggle(button, on) {
+    if (!button) return;
+    button.classList.toggle('on', on);
+    button.textContent = on ? '收起' : '译文';
+    button.setAttribute('aria-label', on ? '收起本题中文译文' : '显示本题中文译文');
+  }
+
+  function toggleCn(card, button) {
+    const qid = card.dataset.qid;
+    const on = !card.classList.contains('show-cn');
+    transOpen[qid] = on;
+    setCnPanels(card, on, 0);
+    setCnToggle(button, on);
+  }
+
+  function toggleAllCn() {
+    allCnOn = !allCnOn;
+    [...quizEl.children].forEach((card, index) => {
+      const on = allCnOn;
+      transOpen[card.dataset.qid] = on;
+      setCnPanels(card, on, on ? Math.min(index * 40, 500) : 0);
+      setCnToggle(card.querySelector('.cn-toggle'), on);
+    });
+    cnAllBtn.textContent = allCnOn ? '隐藏全部译文' : '显示全部译文';
+  }
+
+  function toggleSelfAnswer(card, button) {
+    const qid = card.dataset.qid;
+    const wrap = card.querySelector('[data-panel="answer"]');
+    const open = wrap ? wrap.classList.contains('hidden') : !selfAnswerOpen[qid];
+    selfAnswerOpen[qid] = open;
+    if (wrap) wrap.classList.toggle('hidden', !open);
+    button.classList.toggle('on', open);
+    button.textContent = open ? '收起答案' : '答案';
+    button.setAttribute('aria-label', open ? '收起参考答案' : '显示参考答案');
+  }
+
+  /* ---------- Switch & reset ---------- */
+
+  function switchChapter(index) {
+    if (index === currentIdx && quizEl.children.length) return;
+    currentIdx = index;
+    allCnOn = false;
+    cnAllBtn.textContent = '显示全部译文';
+    transOpen = {};
+    selfAnswerOpen = {};
+    renderTabs();
+    buildUI();
+    restore();
+    updateStats();
+    saveHint.textContent = storageOK ? `【${chapter().short}】进度自动保存` : saveHint.textContent;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetChapter(skipConfirm) {
+    const ch = chapter();
+    if (!skipConfirm && !window.confirm(`确定清空【${ch.short} ${ch.displayTitle}】的所有作答并重新乱序吗？`)) return;
+    ch.objectiveIds.forEach(id => {
+      delete answers[id];
+    });
+    transOpen = {};
+    selfAnswerOpen = {};
+    generateShuffle(ch);
+    allCnOn = false;
+    cnAllBtn.textContent = '显示全部译文';
+    hideResult();
+    buildUI();
+    updateStats();
+    saveState();
+    showToast(`【${ch.short}】已重置并乱序`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- Chapter completion modal ---------- */
+
+  const COMMENTS = {
+    t1: { tier: '未及格 · 再练一遍', tag: '基础待巩固', lines: ['没过线，公式和概念都得再捋一遍。', '这章还没进脑子，回去把错题看懂。', '先把错的几道弄明白，再刷一遍。'] },
+    t2: { tier: '及格 · 稳住别飘', tag: '及格万岁', lines: ['低空掠过，60 分万岁是会上瘾的。', '过了线，但错的几道说明基础还漏风。', '及格只是及格，别急着收工。'] },
+    t3: { tier: '良好 · 有点东西', tag: '稳步提升', lines: ['主干抓到了，细节还在漏水。', '离优秀只差临门一脚。', '这分数已经能唬住室友了。'] },
+    t4: { tier: '优秀 · 差一口气', tag: '就差一口气', lines: ['只差满分，错的那道正盯着你。', '这水平可以带人复习了。', '剩下的都是边角料，下次全收。'] },
+    t5: { tier: '满分 · 本章通关', tag: '无懈可击', lines: ['全对，本章直接通关。', '一道没漏，建议去给室友讲题。', '满分退场，页面都替你鼓掌了。'] }
+  };
+
+  function pickTier(pct) {
+    if (pct >= 100) return 't5';
+    if (pct >= 90) return 't4';
+    if (pct >= 80) return 't3';
+    if (pct >= 60) return 't2';
+    return 't1';
+  }
+
+  function showResult() {
+    const ch = chapter();
+    const total = ch.objectiveIds.length;
+    const ok = ch.objectiveIds.filter(id => answers[id] !== undefined && answers[id] === displayMap.get(id).answer).length;
+    const pct = total ? Math.round((ok / total) * 100) : 0;
+    const tier = pickTier(pct);
+    const comment = COMMENTS[tier];
+    const shown = Math.floor(pct + 1e-6);
+
+    resultMask.dataset.tier = tier;
+    resultMask.setAttribute('aria-hidden', 'false');
+    document.getElementById('resultPct').textContent = shown;
+    document.getElementById('resultTier').textContent = comment.tier;
+    document.getElementById('resultTag').textContent = comment.tag;
+    document.getElementById('resultSay').textContent = comment.lines[Math.floor(Math.random() * comment.lines.length)];
+    document.getElementById('resultMeta').textContent =
+      `【${ch.short} ${ch.displayTitle}】答对 ${ok}/${total} 题 · 正确率 ${shown}%`;
+    document.getElementById('resultNext').textContent =
+      currentIdx === chapters.length - 1 ? '回到第一章' : '下一章';
+
+    resultMask.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    window.setTimeout(() => document.getElementById('resultNext').focus(), 80);
+  }
+
+  function hideResult() {
+    resultMask.classList.remove('show');
+    resultMask.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  /* ---------- Events ---------- */
+
+  quizEl.addEventListener('click', event => {
+    const cnBtn = event.target.closest('.cn-toggle');
+    if (cnBtn) {
+      toggleCn(cnBtn.closest('.card'), cnBtn);
+      return;
+    }
+    const ansBtn = event.target.closest('.ans-toggle');
+    if (ansBtn) toggleSelfAnswer(ansBtn.closest('.card'), ansBtn);
+  });
+
+  cnAllBtn.addEventListener('click', toggleAllCn);
+  resetBtn.addEventListener('click', () => resetChapter(false));
+  resetMini.addEventListener('click', () => resetChapter(false));
+  commentBtn.addEventListener('click', showResult);
+  document.getElementById('resultClose').addEventListener('click', hideResult);
+  document.getElementById('resultRedo').addEventListener('click', () => { hideResult(); resetChapter(true); });
+  document.getElementById('resultNext').addEventListener('click', () => {
+    hideResult();
+    switchChapter((currentIdx + 1) % chapters.length);
+  });
+  resultMask.addEventListener('click', event => { if (event.target === resultMask) hideResult(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && resultMask.classList.contains('show')) hideResult();
+  });
+
+  /* ---------- Init ---------- */
+
+  function init() {
+    prepareData();
+    updateCountdown();
+    window.setInterval(updateCountdown, 60000);
+    initStorage();
+    const saved = loadState();
+    answers = saved.answers || {};
+    shuffles = saved.shuffles || {};
+    Object.keys(answers).forEach(qid => {
+      if (!questionMap.has(qid)) delete answers[qid];
+    });
+    chapters.forEach(ch => {
+      const displayById = new Map(buildDisplayQuestions(ch).map(q => [q.id, q]));
+      ch.objectiveIds.forEach(id => {
+        const q = displayById.get(id);
+        if (answers[id] !== undefined && (!q || !q.opts.some(o => o.k === answers[id]))) {
+          delete answers[id];
+        }
+      });
+    });
+    let generated = false;
+    chapters.forEach(ch => {
+      if (!shuffles[ch.id] && ch.objectiveIds.every(id => answers[id] === undefined)) {
+        generateShuffle(ch);
+        generated = true;
+      }
+    });
+    if (generated) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, ts: saved.ts || Date.now(), answers, shuffles }));
+      } catch (error) {
+        /* Keep running even when storage is unavailable. */
+      }
+    }
+    renderTabs();
+    buildUI();
+    restore();
+    updateStats();
+    if (saved.ts) showSaved(saved.ts, true);
+  }
+
+  init();
+})();
+
+</script>
+
+
+</body></html>
