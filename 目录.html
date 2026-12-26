@@ -481,11 +481,11 @@
         </div>
       </div>
 
-      <div class="player-card card-pyro is-offline">
+      <div class="player-card card-pyro" data-quiz="chem-review-v1" data-total="59">
         <div class="avatar"><div style="background:linear-gradient(135deg,#e6efe6,#93b78c);"></div></div>
         <div class="info">
           <div class="name">大学化学</div>
-          <div class="chapters">题库准备中</div>
+          <div class="chapters">共 4 章 · 87 题</div>
         </div>
         <div class="actions">
           <div class="accuracy">
@@ -493,9 +493,9 @@
               <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
               <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
             </svg>
-            未上线
+            未开始
           </div>
-          <button class="join-btn" type="button" disabled>敬请期待</button>
+          <a class="join-btn" href="大学化学复习题.html">开始练习</a>
         </div>
       </div>
 
@@ -559,6 +559,37 @@
     return { answered, correct, chapters };
   }
 
+  /* 大学化学：单键 chem-review-v1 存 { v:1, answers:{qid:答题字母}, shuffles:{chId:{optOrder:{qid:[原始选项键顺序]}}} } */
+  const CHEM_ANS = {"ch1-mc-1": "A", "ch1-mc-2": "D", "ch1-mc-3": "A", "ch1-mc-4": "C", "ch1-tf-1": "A", "ch1-tf-2": "A", "ch1-tf-3": "B", "ch1-tf-4": "A", "ch2-mc-1": "C", "ch2-mc-2": "C", "ch2-mc-3": "C", "ch2-mc-4": "A", "ch2-mc-5": "B", "ch2-mc-6": "D", "ch2-mc-7": "B", "ch2-mc-8": "A", "ch2-mc-9": "C", "ch2-mc-10": "A", "ch2-mc-11": "D", "ch2-mc-12": "D", "ch2-tf-1": "B", "ch2-tf-2": "B", "ch2-tf-3": "A", "ch2-tf-4": "B", "ch2-tf-5": "B", "ch2-tf-6": "B", "ch2-tf-7": "B", "ch4-mc-1": "D", "ch4-mc-2": "A", "ch4-mc-3": "C", "ch4-mc-4": "A", "ch4-mc-5": "C", "ch4-mc-6": "B", "ch4-tf-1": "B", "ch4-tf-2": "B", "ch4-tf-3": "A", "ch4-tf-4": "B", "ch4-tf-5": "A", "ch4-tf-6": "B", "ch4-tf-7": "A", "ch5-mc-1": "D", "ch5-mc-2": "C", "ch5-mc-3": "B", "ch5-mc-4": "C", "ch5-mc-5": "A", "ch5-mc-6": "B", "ch5-mc-7": "C", "ch5-mc-8": "C", "ch5-mc-9": "D", "ch5-mc-10": "D", "ch5-mc-11": "B", "ch5-mc-12": "C", "ch5-tf-1": "A", "ch5-tf-2": "A", "ch5-tf-3": "A", "ch5-tf-4": "A", "ch5-tf-5": "A", "ch5-tf-6": "A", "ch5-tf-7": "A"};
+  function readChemStats() {
+    let state;
+    try {
+      const raw = localStorage.getItem('chem-review-v1');
+      if (!raw) return null;
+      state = JSON.parse(raw);
+    } catch (e) { return null; }
+    if (!state || state.v !== 1 || !state.answers || typeof state.answers !== 'object') return null;
+    const xs = state.answers;
+    const sh = (state.shuffles && typeof state.shuffles === 'object') ? state.shuffles : {};
+    let answered = 0, correct = 0;
+    const total = Object.keys(CHEM_ANS).length;
+    for (const qid of Object.keys(CHEM_ANS)) {
+      const chosen = xs[qid];
+      if (chosen === undefined) continue;
+      answered++;
+      const orig = CHEM_ANS[qid];
+      const chId = qid.split('-')[0];
+      const opts = sh[chId] && sh[chId].optOrder && sh[chId].optOrder[qid];
+      let display = orig;
+      if (Array.isArray(opts)) {
+        const idx = opts.indexOf(orig);
+        if (idx >= 0 && idx < 4) display = 'ABCD'[idx];
+      }
+      if (chosen === display) correct++;
+    }
+    return { answered, correct, total };
+  }
+
   function setAccuracy(card, text, title) {
     const box = card.querySelector('.accuracy');
     if (!box) return;
@@ -582,6 +613,18 @@
       if (!prefix) {
         if (card.hasAttribute('data-noacc')) return;
         setAccuracy(card, '未上线', '题库还在准备中');
+        return;
+      }
+
+      if (prefix === 'chem-review-v1') {
+        const chem = readChemStats();
+        if (chem && chem.answered > 0) {
+          const pct = Math.round(chem.correct / chem.answered * 100);
+          setAccuracy(card, '正确率 ' + pct + '%',
+            '已答 ' + chem.answered + '/' + chem.total + ' 题（客观题），答对 ' + chem.correct + ' 题');
+        } else {
+          setAccuracy(card, '未开始', '做过题之后这里会显示正确率');
+        }
         return;
       }
 
